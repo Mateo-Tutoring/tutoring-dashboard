@@ -555,7 +555,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
 
   // transient UI-only state (not persisted)
-  var UI = { tab:"home", selectedStudent:null, expandedSrc:null, showAddExp:false, newExpCat:EXP_CATS[0], showAddStudent:false, logHours:1, invoiceFor:null, calMonthOffset:0, payMonthOffset:0, payGroupBy:"month", outstandingOnly:false, outstandingGroup:"all", reconcileOpen:false, reconcileTransactions:null, reconcileConfirmed:[], reconcileError:null, reconcileFileName:null };
+  var UI = { tab:"home", selectedStudent:null, expandedSrc:null, showAddExp:false, newExpCat:EXP_CATS[0], showAddStudent:false, logHours:1, invoiceFor:null, calMonthOffset:0, payMonthOffset:0, payGroupBy:"month", fortnightOffset:0, outstandingOnly:false, outstandingGroup:"all", reconcileOpen:false, reconcileTransactions:null, reconcileConfirmed:[], reconcileError:null, reconcileFileName:null };
 
   // ── DERIVED HELPERS ───────────────────────────────────────────────────────
   function toKey(name){ return name.toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_]/g,""); }
@@ -923,22 +923,56 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
 
   // ── THIS FORTNIGHT ────────────────────────────────────────────────────────
+  function fortnightSnapshot(offset){
+    var range = cycleRange(offset);
+    var sessions = allSessionsSorted().filter(function(s){ return s.date>=range.start && s.date<=range.end && s.date<=TODAY; });
+    var expenses = [].concat(S.expenses.cur||[],S.expenses.prv||[],S.expenses.prv2||[]).filter(function(x){ return x.date && x.date>=range.start && x.date<=range.end; });
+    var income = sumE(sessions);
+    var expenseTotal = expenses.reduce(function(total,x){ return total+(Number(x.amount)||0); },0);
+    var bySourceMap = {};
+    sessions.forEach(function(s){
+      var key=s.key;
+      if(!bySourceMap[key]) bySourceMap[key]={ key:key, name:(S.students[key]&&S.students[key].name)||key, color:(S.students[key]&&S.students[key].color)||"#fff", value:0, sessions:0, hrs:0, items:[] };
+      bySourceMap[key].value+=earn(s); bySourceMap[key].sessions+=1; bySourceMap[key].hrs+=s.hrs; bySourceMap[key].items.push(s);
+    });
+    return {
+      range:range,
+      sessions:sessions,
+      expenses:expenses,
+      income:income,
+      expenseTotal:expenseTotal,
+      net:income-expenseTotal,
+      hours:sumH(sessions),
+      bySource:Object.keys(bySourceMap).map(function(k){return bySourceMap[k];}).sort(function(a,b){return b.value-a.value;})
+    };
+  }
+
   function fortnightTab(){
-    var d = derived();
+    var f = fortnightSnapshot(UI.fortnightOffset);
+    var rangeStart = fromISO(f.range.start), rangeEnd = fromISO(f.range.end);
+    var rangeLabel = fmtWeekRange(rangeStart,rangeEnd);
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader("This fortnight — "+d.curFort.label+" · sessions to date"));
+    var backBtn = e("button",{ onclick:function(){ UI.fortnightOffset-=1; UI.expandedSrc=null; render(); }, title:"Previous fortnight", style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"7px", padding:"5px 12px", fontSize:"14px", cursor:"pointer" } },["‹"]);
+    var nextBtn = e("button",{ disabled:UI.fortnightOffset===0, onclick:function(){ if(UI.fortnightOffset<0){ UI.fortnightOffset+=1; UI.expandedSrc=null; render(); } }, title:"Next fortnight", style:{ background:"var(--card)", border:"1px solid var(--border)", color:UI.fortnightOffset===0?"var(--muted)":"var(--text-dim)", borderRadius:"7px", padding:"5px 12px", fontSize:"14px", cursor:UI.fortnightOffset===0?"not-allowed":"pointer", opacity:UI.fortnightOffset===0?"0.45":"1" } },["›"]);
+    var nav = e("div",{ style:{ display:"flex", alignItems:"center", gap:"7px" } },[
+      backBtn,
+      e("span",{ style:{ color:"var(--white)", fontSize:"11px", fontWeight:"700", minWidth:"150px", textAlign:"center" } },[rangeLabel]),
+      nextBtn,
+      UI.fortnightOffset!==0 ? btn("Current","ghost",function(){ UI.fortnightOffset=0; UI.expandedSrc=null; render(); },{fontSize:"9px",padding:"5px 10px"}) : null
+    ]);
+    wrap.appendChild(sectionHeader((UI.fortnightOffset===0?"This fortnight":"Previous fortnight")+" — "+rangeLabel+(UI.fortnightOffset===0?" · sessions to date":" · complete"),nav));
     wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:"12px" } },[
-      statCard("Income so far", money(d.fortIncome), d.fortSessions+" sessions", null, true),
-      statCard("Expenses", money(d.fortExpenses), "Logged", "var(--red)"),
-      statCard("Net", money(d.fortNet), null, d.fortNet>=0?"var(--accent)":"var(--red)", d.fortNet>=0),
-      statCard("This week hrs", d.weekHrs.toFixed(1)+"h", fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6])), "var(--gold)"),
-      statCard("Avg / session", d.fortSessions>0 ? money(d.fortIncome/d.fortSessions) : "—", null, "var(--blue)")
+      statCard("Fortnight income", money(f.income), f.sessions.length+" sessions", null, true),
+      statCard("Expenses", money(f.expenseTotal), f.expenses.length+" logged", "var(--red)"),
+      statCard("Net earnings", money(f.net), "Income minus expenses", f.net>=0?"var(--accent)":"var(--red)", f.net>=0),
+      statCard("Fortnight hours", f.hours.toFixed(1)+"h", rangeLabel, "var(--gold)"),
+      statCard("Avg / session", f.sessions.length>0 ? money(f.income/f.sessions.length) : "—", null, "var(--blue)")
     ]));
 
     var sourceRows = card([
-      d.fortBySource.length===0
-        ? e("div",{ style:{ padding:"28px 18px", color:"var(--muted)", fontSize:"12px", textAlign:"center" } },["No sessions logged this fortnight yet"])
-        : e("div",{}, d.fortBySource.map(function(s,i){
+      f.bySource.length===0
+        ? e("div",{ style:{ padding:"28px 18px", color:"var(--muted)", fontSize:"12px", textAlign:"center" } },["No completed sessions logged in this fortnight"])
+        : e("div",{}, f.bySource.map(function(s,i){
             var open = UI.expandedSrc===s.key;
             var rows = [ e("div",{ class:"row-hover", onclick:function(){ UI.expandedSrc = open?null:s.key; render(); }, style:{ display:"flex", alignItems:"center", padding:"12px 18px", borderTop: i>0?"1px solid var(--border)":"none", background: open?"var(--card-hi)":"transparent" } },[
               e("div",{ style:{ display:"flex", alignItems:"center", gap:"9px", flex:"1" } },[
@@ -962,15 +996,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             return e("div",{},rows);
           })),
       e("div",{ style:{ padding:"11px 18px", borderTop:"1px solid var(--border)", display:"flex", justifyContent:"space-between" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },["Total · "+sumH(d.fortPast).toFixed(1)+"h"]),
-        e("span",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"13px" } },[money(d.fortIncome)])
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },["Total · "+f.hours.toFixed(1)+"h"]),
+        e("span",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"13px" } },[money(f.income)])
       ])
     ]);
 
     var mixCard = card([
       e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"14px" } },["Income mix"]),
-      e("div",{ style:{ display:"flex", justifyContent:"center" } },[ donut(d.fortBySource.map(function(s){return {name:s.name,value:s.value,color:s.color};}), 190) ]),
-      legend(d.fortBySource.map(function(s){return {name:s.name,value:s.value,color:s.color};}))
+      e("div",{ style:{ display:"flex", justifyContent:"center" } },[ donut(f.bySource.map(function(s){return {name:s.name,value:s.value,color:s.color};}), 190) ]),
+      legend(f.bySource.map(function(s){return {name:s.name,value:s.value,color:s.color};}))
     ], { padding:"18px" });
 
     wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1.1fr 1fr", gap:"18px", marginTop:"18px" } },[ sourceRows, mixCard ]));
