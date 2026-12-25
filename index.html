@@ -1,43 +1,187 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>Mateo — Work OS</title>
 <style>
   :root{
-    --bg:#070810; --surface:#0e1020; --card:#121428; --card-hi:#181d35;
-    --border:#1e2440; --border-hi:#2d3560;
-    --accent:#00f5c4; --accent-dim:#00f5c412; --accent-mid:#00f5c430;
-    --gold:#f5c400; --gold-dim:#f5c40012;
-    --red:#ff4d6d; --red-dim:#ff4d6d12;
-    --blue:#4d9fff; --purple:#9b6dff;
-    --muted:#3a4060; --text-dim:#6070a0; --text:#c8d0f0; --white:#eef2ff;
-    --font-display: Avenir Next, "Segoe UI Semibold", Futura, "Century Gothic", sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color-scheme:light;
+    --bg:#f3f4f8; --surface:#f3f4f8; --card:#ffffff; --card-hi:#f6f5fd;
+    --border:#e3e5ee; --border-hi:#c9cddd;
+    --ink:#171a2b; --text-dim:#5c6279;
+    --brand:#5b3fd6; --brand-dim:#eeebfc; --brand-mid:#cfc6f6;
+    --accent:#0b7a59; --accent-dim:#e3f5ee; --accent-mid:#a9dcc9;
+    --gold:#8a5200; --gold-dim:#fff2d9; --gold-mid:#f0d399;
+    --red:#c22f42; --red-dim:#fdebed; --red-mid:#f2bcc3;
+    --blue:#1c62c4; --blue-dim:#e6effc;
+    --radius:16px; --gutter:32px; --cell:10px 16px;
+    --font:-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --cols-2:repeat(2,minmax(0,1fr)); --cols-3:repeat(3,minmax(0,1fr)); --cols-4:repeat(4,minmax(0,1fr)); --cols-5:repeat(5,minmax(0,1fr));
+    --cols-a:minmax(0,1.1fr) minmax(0,1fr); --cols-b:minmax(0,1.6fr) minmax(0,1fr); --cols-c:minmax(0,1fr) minmax(0,1.5fr);
+    --cols-form:minmax(0,1fr) minmax(0,1fr) 140px auto;
   }
   *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ background:var(--bg); }
-  body{ font-family:var(--font-display); color:var(--text); }
-  ::-webkit-scrollbar{ width:4px; height:4px; }
-  ::-webkit-scrollbar-track{ background:transparent; }
-  ::-webkit-scrollbar-thumb{ background:var(--border); border-radius:99px; }
-  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
-  @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
-  .fade-up{ animation:fadeUp .3s ease both; }
-  .fade-in{ animation:fadeIn .2s ease both; }
-  .hover-card{ transition:all .15s; }
-  .hover-card:hover{ border-color:var(--border-hi) !important; transform:translateY(-2px); }
-  .tab-btn:hover{ background:var(--card-hi) !important; }
-  .row-hover:hover{ background:var(--card-hi) !important; cursor:pointer; }
-  .btn{ border:none; border-radius:9px; padding:9px 18px; font-size:11px; font-weight:700; font-family:var(--font-display); letter-spacing:.06em; text-transform:uppercase; cursor:pointer; transition:all .12s; }
-  .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-  .btn-primary{ background:var(--accent); color:var(--bg); }
-  .btn-ghost{ background:transparent; color:var(--text-dim); border:1px solid var(--border); }
-  .btn-danger{ background:var(--red-dim); color:var(--red); border:1px solid #ff4d6d30; }
-  select option{ background:var(--surface); }
-  input[type=text],input[type=number],input[type=date],select,textarea{
-    background:var(--surface); border:1px solid var(--border); border-radius:8px;
-    padding:8px 12px; color:var(--white); font-size:12px; width:100%;
-    font-family:var(--font-display); outline:none;
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body{ background:var(--bg); color:var(--ink); font:15px/1.4 var(--font); }
+  button{ font:inherit; color:inherit; }
+  .icon,.icon svg{ display:block; width:22px; height:22px; flex:none; }
+
+  /* Buttons and inputs */
+  .btn{ min-height:38px; border:1px solid transparent; border-radius:10px; padding:0 16px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn-primary{ background:var(--brand); color:#fff; }
+  .btn-primary:hover{ background:#4a30bd; }
+  .btn-ghost{ background:var(--card); color:var(--brand); border-color:var(--border-hi); }
+  .btn-ghost:hover{ background:var(--brand-dim); }
+  .btn-danger{ background:var(--card); color:var(--red); border-color:var(--red-mid); }
+  .btn-danger:hover{ background:var(--red-dim); }
+  :is(button,input,select,textarea):focus-visible{ outline:2px solid var(--brand); outline-offset:2px; }
+  input:not([type=checkbox]):not([type=file]),select,textarea{
+    -webkit-appearance:none; appearance:none; width:100%; min-width:0; min-height:42px; background:var(--card); color:var(--ink);
+    border:1px solid var(--border-hi); border-radius:10px; padding:8px 12px; font:16px/1.4 var(--font); text-align:left;
   }
+  input::-webkit-date-and-time-value{ text-align:left; }
+  input[type=checkbox]{ width:20px; height:20px; accent-color:var(--brand); }
   textarea{ resize:vertical; }
   table{ border-collapse:collapse; width:100%; }
+
+  /* Frame: sidebar on laptops, top and bottom bars on phones */
+  .app{ display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
+  .sidebar{ position:sticky; top:0; height:100vh; background:var(--card); border-right:1px solid var(--border); padding:20px 14px; display:flex; flex-direction:column; gap:4px; }
+  .brand{ display:flex; align-items:center; gap:10px; padding:0 8px 20px; }
+  .brand strong{ display:block; font-size:15px; }
+  .brand small{ color:var(--text-dim); font-size:13px; }
+  .avatar{ width:36px; height:36px; flex:none; border-radius:50%; background:var(--brand); color:#fff; font-weight:700; display:grid; place-items:center; }
+  .nav-btn{ display:flex; align-items:center; gap:12px; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:none; color:var(--text-dim); font-size:15px; font-weight:600; cursor:pointer; text-align:left; }
+  .nav-btn:hover{ background:var(--surface); }
+  .nav-btn.active{ background:var(--brand-dim); color:var(--brand); }
+  .topbar,.bottombar{ display:none; }
+  .content{ max-width:1180px; margin:0 auto; padding:28px var(--gutter) 60px; }
+
+  .section-head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin:30px 0 12px; min-height:38px; }
+  .content > div > .section-head:first-child{ margin-top:0; }
+  .section-head h2{ font-size:18px; line-height:1.25; }
+  .pill{ display:inline-block; border:1px solid transparent; border-radius:99px; padding:2px 10px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .row-hover{ cursor:pointer; }
+  .hover-card:hover,.row-hover:hover{ background:var(--card-hi) !important; }
+  .stat{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; min-width:0; }
+  .stat-label,.stat-sub{ color:var(--text-dim); font-size:13px; }
+  .stat-value{ font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; margin:4px 0 2px; }
+
+  /* Home */
+  .today{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 28px; margin-bottom:20px; }
+  .today > :first-child{ flex:1; min-width:0; }
+  .today h1{ font-size:28px; line-height:1.15; letter-spacing:-.01em; }
+  .today p{ color:var(--text-dim); margin-top:2px; }
+  .today-money{ text-align:right; }
+  .today-money strong{ font-size:24px; font-variant-numeric:tabular-nums; }
+  .week{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .day{ min-height:150px; padding:12px 8px; border-left:1px solid var(--border); }
+  .day:first-child{ border-left:0; }
+  .day-name{ display:flex; align-items:center; justify-content:space-between; padding:0 4px 10px; color:var(--text-dim); font-size:13px; }
+  .day-name strong{ color:var(--ink); font-size:16px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; }
+  .is-today .day-name{ color:var(--brand); font-weight:700; }
+  .is-today .day-name strong{ background:var(--brand); color:#fff; }
+  .day-tiles{ display:grid; gap:6px; }
+  .tile{ background:var(--surface); border-left:4px solid; border-radius:8px; padding:7px 9px; font-size:12px; min-width:0; overflow-wrap:anywhere; }
+  .tile strong,.tile span{ display:block; }
+  .tile strong{ font-size:13px; }
+  .tile span{ color:var(--text-dim); font-variant-numeric:tabular-nums; }
+  .card-foot{ display:flex; justify-content:space-between; padding:12px 18px; border-top:1px solid var(--border); color:var(--text-dim); font-size:14px; }
+  .card-foot strong{ color:var(--ink); }
+
+  /* Shift pay */
+  .work-summary{ display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:14px; }
+  .panel .btn{ margin-top:14px; }
+  .panel{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px 22px; min-width:0; }
+  .panel h3{ font-size:14px; font-weight:600; color:var(--text-dim); }
+  .panel p{ color:var(--text-dim); font-size:14px; margin-top:6px; }
+  .panel-title{ font-size:21px; font-weight:700; margin-top:10px; }
+  .panel.is-active{ border-color:var(--brand); }
+  .shift-time{ font-size:17px; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .cycle{ background:var(--brand); border-color:var(--brand); color:#fff; }
+  .cycle h3,.cycle-nums span,.cycle-foot{ color:#e4defc; }
+  .cycle-dates{ font-size:17px; font-weight:700; margin-top:2px; }
+  .cycle-nums{ display:flex; flex-wrap:wrap; gap:12px 40px; margin:16px 0; }
+  .cycle-nums strong{ display:block; font-size:22px; line-height:36px; font-variant-numeric:tabular-nums; }
+  .cycle-nums > :first-child strong{ font-size:34px; }
+  .cycle-nums span{ font-size:13px; }
+  .bar{ height:8px; border-radius:99px; background:#8370e3; overflow:hidden; }
+  .bar div{ height:100%; border-radius:99px; background:#fff; }
+  .cycle-foot{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 16px; font-size:14px; margin-top:10px; }
+  .periods{ display:grid; grid-template-columns:var(--cols-3); gap:12px; }
+  .period{ display:grid; gap:3px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px 18px; text-align:left; cursor:pointer; }
+  .period:hover{ background:var(--card-hi); }
+  .period.active{ border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); }
+  .period strong{ font-size:22px; font-variant-numeric:tabular-nums; }
+  .period-name{ font-weight:600; font-size:14px; }
+  .period.active .period-name{ color:var(--brand); }
+  .period-dates{ font-size:14px; }
+  .period-more{ font-size:13px; color:var(--text-dim); }
+  .stepper{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .stepper strong{ text-align:center; font-size:16px; }
+  .stepper .btn{ font-size:20px; line-height:1; width:44px; padding:0; }
+  .shift{ border-top:1px solid var(--border); }
+  .shift-row{ display:flex; align-items:flex-start; gap:16px; width:100%; padding:14px 18px; background:none; border:0; text-align:left; cursor:pointer; }
+  .shift-row:hover{ background:var(--card-hi); }
+  .shift-date{ flex:none; width:44px; text-align:center; color:var(--text-dim); font-size:13px; }
+  .shift-date strong{ display:block; font-size:20px; line-height:1.15; color:var(--ink); }
+  .shift-main{ flex:1; min-width:0; }
+  .shift-main > strong,.shift-pay{ font-size:16px; font-variant-numeric:tabular-nums; }
+  .shift-tags{ display:inline-flex; flex-wrap:wrap; gap:6px; margin-left:10px; vertical-align:middle; }
+  .shift-detail{ display:block; color:var(--text-dim); font-size:13px; margin-top:4px; }
+  .form-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; align-items:end; }
+  .form-row .btn{ min-height:42px; }
+  .shift-edit{ background:var(--surface); padding:16px 18px; }
+  .check{ display:flex; align-items:center; gap:8px; min-height:42px; font-size:14px; }
+
+  @media (max-width:1180px){ :root{ --cols-5:repeat(3,minmax(0,1fr)); --cols-4:repeat(2,minmax(0,1fr)); --cols-form:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:1000px){
+    :root{
+      --gutter:16px; --cell:10px 7px; --cols-2:minmax(0,1fr); --cols-3:minmax(0,1fr); --cols-5:repeat(2,minmax(0,1fr));
+      --cols-a:minmax(0,1fr); --cols-b:minmax(0,1fr); --cols-c:minmax(0,1fr); --cols-form:minmax(0,1fr);
+    }
+    .app{ display:block; }
+    .sidebar{ display:none; }
+    .topbar{ display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--border); padding:calc(10px + env(safe-area-inset-top)) var(--gutter) 10px; }
+    .topbar strong{ font-size:19px; }
+    .topbar .avatar{ width:32px; height:32px; font-size:14px; }
+    .bottombar{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); position:fixed; inset:auto 0 0; z-index:20; background:var(--card); border-top:1px solid var(--border); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+    .bottombar .nav-btn{ flex-direction:column; justify-content:center; gap:3px; padding:4px 0; min-height:48px; font-size:12px; line-height:1.1; text-align:center; }
+    .bottombar .nav-btn.active{ background:none; }
+    .sheet-back{ position:fixed; inset:0; z-index:10; background:#171a2b66; }
+    .sheet{ position:absolute; inset:auto 0 0; background:var(--card); border-radius:20px 20px 0 0; padding:14px 12px calc(76px + env(safe-area-inset-bottom)); display:grid; gap:4px; }
+    .sheet .nav-btn{ min-height:52px; font-size:16px; }
+    .content{ padding:18px var(--gutter) calc(92px + env(safe-area-inset-bottom)); }
+    .btn{ min-height:44px; }
+    .section-head{ margin-top:26px; }
+    .stat{ padding:14px; }
+    .stat-value{ font-size:21px; }
+    .today{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 16px; align-items:start; }
+    .today .btn{ grid-column:1/-1; }
+    .today h1{ font-size:24px; }
+    .content button:not(.btn,.shift-row,.period){ min-width:36px; min-height:36px; }
+    .today-money strong{ font-size:20px; }
+    .week{ display:block; }
+    .day{ display:flex; gap:12px; min-height:0; padding:10px 14px; border-left:0; border-top:1px solid var(--border); }
+    .day:first-child{ border-top:0; }
+    .day-name{ flex:none; width:68px; padding:0; }
+    .day-tiles{ flex:1; }
+    .day.is-empty{ padding-block:5px; }
+    .work-summary{ grid-template-columns:minmax(0,1fr); gap:12px; }
+    .panel{ padding:18px; }
+    .cycle-nums{ gap:10px 32px; }
+    .cycle-nums > :first-child{ flex-basis:100%; }
+    .period{ grid-template-columns:minmax(0,1fr) auto; padding:14px 16px; }
+    .period strong{ font-size:18px; }
+    .period-dates,.period-more{ grid-column:1/-1; }
+    .shift-row{ gap:10px; padding:14px; }
+    .shift-date{ width:36px; }
+    .shift-tags{ display:flex; margin:5px 0 0; }
+    .form-row{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:400px){ :root{ --cell:10px 4px; } table{ font-size:12px; } .stepper strong{ font-size:15px; } }
   @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
   @media print{
     body{ background:#fff !important; }
@@ -45,6 +189,8 @@
     .invoice-sheet{ box-shadow:none !important; margin:0 !important; border-radius:0 !important; }
   }
 </style>
+</head>
+<body>
 <div id="root"></div>
 <script>
 /** @license
@@ -480,7 +626,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return fmtDateDMY(d)+" "+DAY_ABBR[(d.getDay()+6)%7];
   }
   function fmtWeekRange(a,b){
-    return fmtDM(a)+" "+DAY_ABBR[(a.getDay()+6)%7]+" – "+fmtDM(b)+" "+DAY_ABBR[(b.getDay()+6)%7];
+    return fmtDayDM(a)+" – "+fmtDayDM(b);
   }
 
   var TODAY_DATE = new Date();
@@ -558,7 +704,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
 
   // transient UI-only state (not persisted)
-  var UI = { tab:"home", selectedStudent:null, expandedSrc:null, showAddExp:false, newExpCat:EXP_CATS[0], showAddStudent:false, logHours:1, invoiceFor:null, calMonthOffset:0, payMonthOffset:0, payGroupBy:"month", fortnightOffset:0, workOffset:0, workEdit:null, workAdd:false, workNotice:null, outstandingOnly:false, outstandingGroup:"all", reconcileOpen:false, reconcileTransactions:null, reconcileConfirmed:[], reconcileError:null, reconcileFileName:null };
+  var UI = { tab:"home", moreOpen:false, selectedStudent:null, expandedSrc:null, showAddExp:false, newExpCat:EXP_CATS[0], showAddStudent:false, logHours:1, invoiceFor:null, calMonthOffset:0, payMonthOffset:0, payGroupBy:"month", fortnightOffset:0, workOffset:0, workEdit:null, workAdd:false, workNotice:null, outstandingOnly:false, outstandingGroup:"all", reconcileOpen:false, reconcileTransactions:null, reconcileConfirmed:[], reconcileError:null, reconcileFileName:null };
 
   // ── DERIVED HELPERS ───────────────────────────────────────────────────────
   function toKey(name){ return name.toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_]/g,""); }
@@ -599,32 +745,28 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   // ── SHARED UI PIECES ──────────────────────────────────────────────────────
   function card(children, style){
-    return e("div",{ style:Object.assign({ background:"var(--card)", border:"1px solid var(--border)", borderRadius:"16px", overflow:"hidden" }, style||{}) }, children);
+    return e("div",{ style:Object.assign({ background:"var(--card)", border:"1px solid var(--border)", borderRadius:"var(--radius)", overflow:"hidden" }, style||{}) }, children);
   }
   function sectionHeader(text, action){
-    return e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", margin:"24px 0 12px" } },[
-      e("div",{ style:{ display:"flex", alignItems:"center", gap:"8px" } },[
-        e("div",{ style:{ width:"2px", height:"13px", background:"var(--accent)", borderRadius:"99px", boxShadow:"0 0 6px var(--accent)" } }),
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.14em" } },[text])
-      ]),
-      action || null
+    return e("div",{ class:"section-head" },[ e("h2",{},[text]), action || null ]);
+  }
+  function statCard(label, value, sub, color){
+    return e("div",{ class:"stat" },[
+      e("div",{ class:"stat-label" },[label]),
+      e("div",{ class:"stat-value", style:{ color:color||"var(--ink)" } },[String(value)]),
+      sub ? e("div",{ class:"stat-sub" },[sub]) : null
     ]);
   }
-  function statCard(label, value, sub, color, glow){
-    return e("div",{ class:"hover-card", style:{ background:"var(--card)", border:"1px solid var(--border)", borderRadius:"14px", padding:"16px 18px", boxShadow: glow ? "0 0 18px "+(color||"#00f5c4")+"20" : "none" } },[
-      e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"7px" } },[label]),
-      e("div",{ style:{ color:color||"var(--accent)", fontSize:"21px", fontFamily:"var(--font-mono)", fontWeight:"700" } },[String(value)]),
-      sub ? e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginTop:"4px" } },[sub]) : null
-    ]);
-  }
+  // Student colours are bright picks for dots and tints; as text they need darkening
+  function deep(color){ return "color-mix(in srgb, "+color+" 42%, #171a2b)"; }
   function btn(text, variant, onClick, style){
     return e("button",{ class:"btn btn-"+(variant||"primary"), onclick:onClick, style:style||{} },[text]);
   }
   function dot(color, size){
-    return e("span",{ style:{ width:(size||7)+"px", height:(size||7)+"px", borderRadius:"50%", background:color, boxShadow:"0 0 5px "+color, display:"inline-block", flexShrink:"0" } });
+    return e("span",{ style:{ width:(size||7)+"px", height:(size||7)+"px", borderRadius:"50%", background:color, display:"inline-block", flexShrink:"0" } });
   }
   function pill(text, color, bg, border){
-    return e("span",{ style:{ background:bg, color:color, border:"1px solid "+border, borderRadius:"5px", padding:"2px 8px", fontSize:"9px", fontWeight:"700" } },[text]);
+    return e("span",{ class:"pill", style:{ background:bg, color:color, borderColor:border||"transparent" } },[text]);
   }
 
   // Donut chart via conic-gradient — segments: [{name,value,color}]
@@ -633,7 +775,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var total = segments.reduce(function(a,s){ return a+s.value; },0);
     var stops = [], acc = 0;
     if(total<=0){
-      return e("div",{ style:{ color:"var(--muted)", fontSize:"12px", textAlign:"center", padding:"40px 0" } },["No data yet"]);
+      return e("div",{ style:{ color:"var(--text-dim)", fontSize:"14px", textAlign:"center", padding:"40px 0" } },["No data yet"]);
     }
     segments.forEach(function(s){
       var start = acc/total*360, end;
@@ -651,7 +793,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       segments.map(function(s){
         return e("div",{ style:{ display:"flex", alignItems:"center", gap:"5px" } },[
           e("span",{ style:{ width:"7px", height:"7px", borderRadius:"50%", background:s.color, display:"inline-block" } }),
-          e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px" } },[s.name+"  ·  "+money(s.value)])
+          e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[s.name+"  ·  "+money(s.value)])
         ]);
       })
     );
@@ -662,7 +804,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     height = height || 200;
     var max = Math.max(1, Math.max.apply(null, data.map(function(m){ return Math.max.apply(null, m.bars.map(function(b){return b.value;}).concat([0])); })));
     var names = [];
-    data.forEach(function(m){ m.bars.forEach(function(b){ if(names.indexOf(b.name)<0) names.push({name:b.name,color:b.color}); }); });
+    data.forEach(function(m){ m.bars.forEach(function(b){ if(!names.some(function(n){ return n.name===b.name; })) names.push({name:b.name,color:b.color}); }); });
     var chart = e("div",{ style:{ display:"flex", alignItems:"flex-end", gap:"10px", height:height+"px", padding:"0 4px", borderBottom:"1px solid var(--border)" } },
       data.map(function(m){
         return e("div",{ style:{ flex:"1", display:"flex", flexDirection:"column", alignItems:"center", gap:"4px", height:"100%", justifyContent:"flex-end" } },[
@@ -672,7 +814,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               return e("div",{ title:b.name+": "+money(b.value), style:{ width:"38%", maxWidth:"16px", height:h+"px", background:b.color, borderRadius:"3px 3px 0 0" } });
             })
           ),
-          e("div",{ style:{ color:"var(--muted)", fontSize:"10px" } },[m.label])
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[m.label])
         ]);
       })
     );
@@ -681,7 +823,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       e("div",{ style:{ display:"flex", gap:"14px", marginTop:"10px" } }, names.map(function(n){
         return e("div",{ style:{ display:"flex", alignItems:"center", gap:"5px" } },[
           e("span",{ style:{ width:"8px", height:"8px", borderRadius:"2px", background:n.color, display:"inline-block" } }),
-          e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px" } },[n.name])
+          e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[n.name])
         ]);
       }))
     ]);
@@ -698,72 +840,85 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function page(){
     if(UI.invoiceFor) return invoicePage(UI.invoiceFor.key, UI.invoiceFor.start, UI.invoiceFor.end, UI.invoiceFor.label);
     if(UI.reconcileOpen) return reconcilePage();
-    var wrap = e("div",{ style:{ minHeight:"100vh", background:"var(--bg)" } });
-    wrap.appendChild(header());
-    wrap.appendChild(todayStrip());
-    var content = e("div",{ class:"fade-up", style:{ padding:"4px 28px 60px" } },[ tabContent() ]);
-    wrap.appendChild(content);
+    var wrap = e("div",{ class:"app" },[ sidebar() ]);
+    wrap.appendChild(e("div",{ class:"main" },[ topBar(), e("main",{ class:"content" },[ tabContent() ]) ]));
+    wrap.appendChild(bottomBar());
     return wrap;
   }
 
   var TABS = [
-    {id:"home",label:"Home",icon:"⌂"},
-    {id:"fortnight",label:"This Fortnight",icon:"◷"},
-    {id:"students",label:"Students",icon:"◈"},
-    {id:"year",label:"FY",icon:"◻"},
-    {id:"payments",label:"Payments",icon:"✦"},
-    {id:"expenses",label:"Expenses",icon:"◦"}
+    {id:"home",label:"Home",icon:"home"},
+    {id:"fortnight",label:"This fortnight",icon:"clock"},
+    {id:"students",label:"Students",icon:"people"},
+    {id:"payments",label:"Payments",icon:"card"},
+    {id:"expenses",label:"Expenses",icon:"receipt"},
+    {id:"year",label:"Year",icon:"chart"}
   ];
+  function allTabs(){
+    return S.work.name ? [TABS[0],{id:"work",label:S.work.name,icon:"calendar"}].concat(TABS.slice(1)) : TABS;
+  }
+  // Phones get the four most used tabs in the bottom bar; the rest sit behind "More"
+  function mainTabs(){
+    var ids = S.work.name ? ["home","work","students","payments"] : ["home","fortnight","students","payments"];
+    return allTabs().filter(function(t){ return ids.indexOf(t.id)>=0; });
+  }
 
-  function header(){
-    return e("div",{ style:{ background:"linear-gradient(180deg,var(--surface),var(--bg))", borderBottom:"1px solid var(--border)", padding:"0 28px" } },[
-      e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", height:"52px" } },[
-        e("div",{ style:{ display:"flex", alignItems:"center", gap:"10px" } },[
-          e("div",{ style:{ width:"28px", height:"28px", borderRadius:"8px", background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", display:"flex", alignItems:"center", justifyContent:"center", color:"var(--accent)", fontSize:"13px", fontWeight:"800" } },["M"]),
-          e("div",{},[
-            e("span",{ style:{ fontWeight:"800", fontSize:"14px", color:"var(--white)", letterSpacing:"-0.01em" } },["MATEO PAOLASINI LAFFARGUE"]),
-            e("span",{ style:{ color:"var(--muted)", fontSize:"11px", marginLeft:"8px", letterSpacing:"0.06em" } },["TUTORING"])
-          ])
-        ]),
-        e("div",{ style:{ display:"flex", gap:"2px" } }, TABS.concat(S.work.name ? [{id:"work",label:S.work.name,icon:"◉"}] : []).map(function(t){
-          var active = UI.tab===t.id;
-          return e("button",{ class:"tab-btn", onclick:function(){ UI.tab=t.id; render(); }, style:{
-            background: active?"var(--accent-dim)":"transparent", color: active?"var(--accent)":"var(--text-dim)",
-            border:"1px solid "+(active?"#00f5c450":"transparent"), borderRadius:"8px", padding:"5px 14px",
-            fontSize:"11px", fontWeight:"700", cursor:"pointer", letterSpacing:"0.05em", fontFamily:"var(--font-display)"
-          } },[t.icon+" "+t.label]);
-        }))
-      ])
+  var ICONS = {
+    home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+    calendar:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    people:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.4 3.2-5.2 6.500-5.200s5.900 1.800 6.500 5.200M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.800 14.700c2 .7 3.300 2.300 3.700 4.800"/>',
+    card:'<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 14.500h3"/>',
+    receipt:'<path d="M6 3.500h12v17l-3-1.800-3 1.800-3-1.800-3 1.800z"/><path d="M9.500 8.500h5M9.500 12.500h5"/>',
+    chart:'<path d="M4 20h16M7 16.500v-5M12 16.500v-9M17 16.500v-7"/>',
+    more:'<path d="M5 7h14M5 12h14M5 17h14"/>'
+  };
+  function icon(name){
+    return e("span",{ class:"icon", "aria-hidden":"true", html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name]+'</svg>' });
+  }
+  function goTo(id){
+    UI.tab = id; UI.moreOpen = false; UI.selectedStudent = null; render(); window.scrollTo(0,0);
+  }
+  function navButton(t){
+    var active = UI.tab===t.id;
+    return e("button",{ class:"nav-btn"+(active?" active":""), "aria-current":active?"page":null, onclick:function(){ goTo(t.id); } },[ icon(t.icon), e("span",{},[t.label]) ]);
+  }
+
+  function sidebar(){
+    return e("nav",{ class:"sidebar no-print", "aria-label":"Main" },[
+      e("div",{ class:"brand" },[ e("span",{ class:"avatar" },["M"]), e("div",{},[ e("strong",{},["Mateo Paolasini"]), e("small",{},["Work dashboard"]) ]) ])
+    ].concat(allTabs().map(navButton)));
+  }
+  function topBar(){
+    var current = allTabs().find(function(t){ return t.id===UI.tab; });
+    return e("header",{ class:"topbar no-print" },[ e("strong",{},[current ? current.label : "Home"]), e("span",{ class:"avatar" },["M"]) ]);
+  }
+  function bottomBar(){
+    var main = mainTabs(), rest = allTabs().filter(function(t){ return main.indexOf(t)<0; });
+    var inMore = rest.some(function(t){ return t.id===UI.tab; });
+    return e("div",{ class:"no-print" },[
+      UI.moreOpen ? e("div",{ class:"sheet-back", onclick:function(){ UI.moreOpen=false; render(); } },[ e("div",{ class:"sheet" }, rest.map(navButton)) ]) : null,
+      e("nav",{ class:"bottombar", "aria-label":"Main" }, main.map(navButton).concat([
+        e("button",{ class:"nav-btn"+(inMore||UI.moreOpen?" active":""), "aria-expanded":String(!!UI.moreOpen), onclick:function(){ UI.moreOpen=!UI.moreOpen; render(); } },[ icon("more"), e("span",{},["More"]) ])
+      ]))
     ]);
   }
 
+  // Home greeting: today's date, what's on, and what today has earned so far
   function todayStrip(){
     var todaysSessions = S.sessions.filter(function(s){ return s.date===TODAY; });
     var todaysShifts = workPriced().filter(function(p){ return p.shift.date===TODAY; });
     var todayEarned = sumE(todaysSessions) + todaysShifts.reduce(function(a,p){ return a+(p.done?p.total:0); },0);
+    var on = todaysShifts.map(function(p){ return S.work.name+" "+p.times.start+"–"+p.times.end; })
+      .concat(todaysSessions.map(function(s){ var info = S.students[s.key]; return (info?info.name:s.key)+" "+s.hrs+"h"; }));
     var d = derived();
-    return e("div",{ style:{ background:"var(--surface)", borderBottom:"1px solid var(--border)", padding:"10px 28px", display:"flex", alignItems:"center", gap:"16px" } },[
-      e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", borderRadius:"10px", padding:"7px 13px", textAlign:"center", flexShrink:"0" } },[
-        e("div",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontSize:"18px", fontWeight:"700", lineHeight:"1" } },[String(TODAY_DATE.getDate()).padStart(2,"0")]),
-        e("div",{ style:{ color:"var(--text-dim)", fontSize:"8px", letterSpacing:"0.1em", textTransform:"uppercase", marginTop:"2px" } },[DAY_ABBR[(TODAY_DATE.getDay()+6)%7]+" "+MONTH_ABBR[TODAY_DATE.getMonth()]])
+    return e("div",{ class:"today" },[
+      e("div",{},[
+        e("h1",{},[fmtFullDay(TODAY_DATE)]),
+        e("p",{},[on.length ? on.join(", ") : "Nothing on today"])
       ]),
-      e("div",{ style:{ flex:"1", display:"flex", gap:"8px", flexWrap:"wrap" } },
-        (todaysSessions.length || todaysShifts.length) ? todaysShifts.map(workChip).concat(todaysSessions.map(function(s){
-          var info = S.students[s.key];
-          return e("div",{ style:{ display:"flex", alignItems:"center", gap:"6px", background:"var(--card)", border:"1px solid var(--border)", borderRadius:"8px", padding:"5px 11px" } },[
-            dot(info?info.color:"var(--accent)",5),
-            e("span",{ style:{ color:"var(--text)", fontSize:"11px", fontWeight:"700" } },[info?info.name:s.key]),
-            e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontFamily:"var(--font-mono)" } },[money(earn(s))])
-          ]);
-        })) : [e("span",{ style:{ color:"var(--muted)", fontSize:"11px" } },["No sessions today"])]
-      ),
-      e("div",{ style:{ textAlign:"right", flexShrink:"0" } },[
-        e("div",{ style:{ color:"var(--text-dim)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.1em" } },["Today"]),
-        e("div",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontSize:"16px", fontWeight:"700" } },[money(todayEarned)])
-      ]),
-      d.outCount>0 ? e("div",{ style:{ background:"var(--gold-dim)", border:"1px solid #f5c40040", borderRadius:"9px", padding:"7px 13px", flexShrink:"0" } },[
-        e("div",{ style:{ color:"var(--gold)", fontSize:"11px", fontWeight:"700" } },["Billing · "+d.outCount+" outstanding"])
-      ]) : null
+      e("div",{ class:"today-money" },[ e("strong",{},[todaysShifts.length ? money2(todayEarned) : money(todayEarned)]), e("p",{},["earned today"]) ]),
+      d.outCount>0 ? e("button",{ class:"btn btn-ghost", onclick:function(){ UI.outstandingOnly=true; goTo("payments"); } },[d.outCount+" student"+(d.outCount===1?"":"s")+" still to pay"]) : null
     ]);
   }
 
@@ -783,7 +938,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var fortBySourceMap = {};
     fortPast.forEach(function(s){
       var k=s.key;
-      if(!fortBySourceMap[k]) fortBySourceMap[k] = { key:k, name:(S.students[k]&&S.students[k].name)||k, color:(S.students[k]&&S.students[k].color)||"#fff", value:0, sessions:0, hrs:0, items:[] };
+      if(!fortBySourceMap[k]) fortBySourceMap[k] = { key:k, name:(S.students[k]&&S.students[k].name)||k, color:(S.students[k]&&S.students[k].color)||"#8a90a6", value:0, sessions:0, hrs:0, items:[] };
       fortBySourceMap[k].value += earn(s); fortBySourceMap[k].sessions += 1; fortBySourceMap[k].hrs += s.hrs; fortBySourceMap[k].items.push(s);
     });
     var fortBySource = Object.keys(fortBySourceMap).map(function(k){return fortBySourceMap[k];}).sort(function(a,b){return b.value-a.value;});
@@ -844,60 +999,44 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var projected = S.sessions.filter(function(s){ return isFuture(s) && WEEK_DATES.indexOf(s.date)>=0; }).reduce(function(a,s){return a+earn(s);},0)
       + priced.filter(function(p){ return !p.done && WEEK_DATES.indexOf(p.shift.date)>=0; }).reduce(function(a,p){ return a+p.total; },0);
     return card([
-      e("div",{ style:{ padding:"14px 18px 10px", borderBottom:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"center" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Week of "+fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6]))]),
-        e("span",{ style:{ color:"var(--muted)", fontSize:"10px" } },["Future sessions shown as placeholders"])
-      ]),
-      e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", borderTop:"1px solid var(--border)" } },
-        days.map(function(day,i){
-          return e("div",{ style:{ borderRight: i<6?"1px solid var(--border)":"none", minHeight:"140px" } },[
-            e("div",{ style:{ padding:"10px 10px 6px", borderBottom:"1px solid #1e244030", background: day.isToday?"var(--accent-dim)":"transparent" } },[
-              e("div",{ style:{ color: day.isToday?"var(--accent)":"var(--muted)", fontSize:"9px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em" } },[day.label]),
-              e("div",{ style:{ color: day.isToday?"var(--accent)":"var(--text)", fontFamily:"var(--font-mono)", fontSize:"16px", fontWeight:"700", lineHeight:"1.1", marginTop:"2px" } },[String(day.dayNum)])
-            ]),
-            e("div",{ style:{ padding:"6px", display:"flex", flexDirection:"column", gap:"4px" } },
-              (day.sessions.length || day.shifts.length) ? day.shifts.map(workDayTile).concat(day.sessions.map(function(s){
-                var info = S.students[s.key];
-                var c = info?info.color:"var(--accent)";
-                return e("div",{ style:{ background:c+"18", border:"1px solid "+c+"35", borderRadius:"6px", padding:"4px 6px" } },[
-                  e("div",{ style:{ color:c, fontSize:"9px", fontWeight:"700" } },[info?info.name:s.key]),
-                  e("div",{ style:{ color:"var(--muted)", fontSize:"8px", fontFamily:"var(--font-mono)", marginTop:"1px" } },[s.hrs+"h"])
-                ]);
-              })) : [e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textAlign:"center", paddingTop:"12px" } },["—"])]
-            )
+      e("div",{ class:"week" }, days.map(function(day){
+        var tiles = day.shifts.map(workDayTile).concat(day.sessions.map(function(s){
+          var info = S.students[s.key], c = info ? info.color : "var(--accent)";
+          return e("div",{ class:"tile", style:{ borderLeftColor:c, opacity:isFuture(s)?"0.7":"1" } },[
+            e("strong",{},[info?info.name:s.key]), e("span",{},[s.hrs+"h · "+money(earn(s))])
           ]);
-        })
-      ),
-      e("div",{ style:{ padding:"10px 18px", borderTop:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"center" } },[
-        e("span",{ style:{ color:"var(--muted)", fontSize:"10px" } },["Still to come this week if everything runs"]),
-        e("span",{ style:{ color:"var(--gold)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"13px" } },[money(projected)])
-      ])
+        }));
+        return e("div",{ class:"day"+(day.isToday?" is-today":"")+(tiles.length?"":" is-empty") },[
+          e("div",{ class:"day-name" },[ e("span",{},[day.label]), e("strong",{},[String(day.dayNum)]) ]),
+          e("div",{ class:"day-tiles" }, tiles)
+        ]);
+      })),
+      e("div",{ class:"card-foot" },[ e("span",{},["Still to come this week"]), e("strong",{},[money(projected)]) ])
     ]);
   }
 
   function homeTab(){
     var d = derived();
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader("This week — "+fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6]))));
+    wrap.appendChild(todayStrip());
+    if(S.work.name) wrap.appendChild(workSummary(workFortnight(0)));
+    wrap.appendChild(sectionHeader("This week"));
     wrap.appendChild(weekCalendar());
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"12px", marginTop:"18px" } },[
-      statCard("This fortnight income", money(d.fortIncome), d.fortSessions+" sessions · "+fmtWeekRange(fromISO(d.curFort.start),fromISO(d.curFort.end)), null, true),
-      statCard("This week hrs", d.weekHrs.toFixed(1)+"h", fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6])), "var(--gold)"),
-      statCard("Outstanding", money(d.outTotal), d.outCount+" students", d.outTotal>0?"var(--red)":"var(--accent)"),
-      statCard("FY net", money(d.fyIncome-d.fyExp), "trailing 12 months", "var(--blue)")
+    wrap.appendChild(sectionHeader("Tutoring"));
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-4)", gap:"12px" } },[
+      statCard("This fortnight income", money(d.fortIncome), d.fortSessions+" sessions, "+fmtDayDM(fromISO(d.curFort.start))+" to "+fmtDayDM(fromISO(d.curFort.end))),
+      statCard("Hours this week", d.weekHrs.toFixed(1)+"h", fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6]))),
+      statCard("Outstanding", money(d.outTotal), d.outCount+" students", d.outTotal>0?"var(--red)":null),
+      statCard("Net, last 12 months", money(d.fyIncome-d.fyExp), "income minus expenses")
     ]));
-    if(S.work.shifts.length){
-      wrap.appendChild(sectionHeader(S.work.name+" — fortnight "+workFortnight(0).label, btn("open","ghost",function(){ UI.tab="work"; UI.workOffset=0; render(); },{ fontSize:"9px", padding:"4px 10px" })));
-      wrap.appendChild(workStats(workFortnight(0)));
-    }
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"18px", marginTop:"18px" } },[
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-2)", gap:"18px", marginTop:"18px" } },[
       card([
         e("div",{ style:{ padding:"14px 18px 10px", borderBottom:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"center" } },[
-          e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Your students"]),
-          btn("+ add", "ghost", function(){ UI.tab="students"; UI.showAddStudent=true; render(); }, { fontSize:"9px", padding:"4px 10px" })
+          e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Your students"]),
+          btn("+ add", "ghost", function(){ UI.tab="students"; UI.showAddStudent=true; render(); })
         ]),
         d.billable.length===0
-          ? e("div",{ style:{ padding:"28px 18px", color:"var(--muted)", fontSize:"12px", textAlign:"center" } },["No students yet — click + add above to create one"])
+          ? e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"14px", textAlign:"center" } },["No students yet — click + add above to create one"])
           : e("div",{}, d.billable.map(function(s,i){
               var info = S.students[s];
               var fortEntry = d.fortBySource.find(function(x){return x.key===s;});
@@ -905,27 +1044,27 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               var paid = hasBill && fortEntry.items.every(function(it){return it.paid;});
               return e("div",{ class:"row-hover", onclick:function(){ UI.tab="students"; UI.selectedStudent=s; UI.calMonthOffset=0; render(); }, style:{ display:"flex", alignItems:"center", padding:"11px 18px", borderTop: i>0?"1px solid var(--border)":"none" } },[
                 dot(info?info.color:"var(--accent)"),
-                e("span",{ style:{ color:"var(--text)", fontSize:"13px", fontWeight:"700", flex:"1", marginLeft:"10px" } },[info?info.name:s]),
-                e("span",{ style:{ color:"var(--muted)", fontSize:"10px", marginRight:"16px" } },[S.sessions.filter(function(x){return x.key===s && !isFuture(x);}).length+" sessions"]),
-                hasBill ? pill(paid?"PAID":"DUE", paid?"var(--accent)":"var(--gold)", paid?"var(--accent-dim)":"var(--gold-dim)", paid?"#00f5c430":"#f5c40030") : null
+                e("span",{ style:{ color:"var(--ink)", fontSize:"15px", fontWeight:"700", flex:"1", marginLeft:"10px" } },[info?info.name:s]),
+                e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginRight:"16px" } },[S.sessions.filter(function(x){return x.key===s && !isFuture(x);}).length+" sessions"]),
+                hasBill ? pill(paid?"Paid":"Due", paid?"var(--accent)":"var(--gold)", paid?"var(--accent-dim)":"var(--gold-dim)", paid?"var(--accent-mid)":"var(--gold-mid)") : null
               ]);
             }))
       ]),
       card([
         e("div",{ style:{ padding:"14px 18px 10px", borderBottom:"1px solid var(--border)" } },[
-          e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Recent sessions"])
+          e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Recent sessions"])
         ]),
         d.past.length===0
-          ? e("div",{ style:{ padding:"28px 18px", color:"var(--muted)", fontSize:"12px", textAlign:"center" } },["Log a session to see it here"])
+          ? e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"14px", textAlign:"center" } },["Log a session to see it here"])
           : e("div",{}, d.past.slice(-8).reverse().map(function(s,i){
               var info = S.students[s.key];
               return e("div",{ style:{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 18px", borderTop: i>0?"1px solid var(--border)":"none" } },[
                 e("div",{ style:{ display:"flex", alignItems:"center", gap:"8px" } },[
                   dot(info?info.color:"var(--accent)",6),
-                  e("span",{ style:{ color:"var(--text)", fontSize:"12px", fontWeight:"600" } },[info?info.name:s.key]),
-                  e("span",{ style:{ color:"var(--muted)", fontSize:"10px" } },[fmtDateWithDay(s.date)])
+                  e("span",{ style:{ color:"var(--ink)", fontSize:"14px", fontWeight:"600" } },[info?info.name:s.key]),
+                  e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[fmtDateWithDay(s.date)])
                 ]),
-                e("span",{ style:{ color:info?info.color:"var(--accent)", fontFamily:"var(--font-mono)", fontSize:"12px", fontWeight:"700" } },[money(earn(s))])
+                e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"14px", fontWeight:"700" } },[money(earn(s))])
               ]);
             }))
       ])
@@ -943,7 +1082,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var bySourceMap = {};
     sessions.forEach(function(s){
       var key=s.key;
-      if(!bySourceMap[key]) bySourceMap[key]={ key:key, name:(S.students[key]&&S.students[key].name)||key, color:(S.students[key]&&S.students[key].color)||"#fff", value:0, sessions:0, hrs:0, items:[] };
+      if(!bySourceMap[key]) bySourceMap[key]={ key:key, name:(S.students[key]&&S.students[key].name)||key, color:(S.students[key]&&S.students[key].color)||"#8a90a6", value:0, sessions:0, hrs:0, items:[] };
       bySourceMap[key].value+=earn(s); bySourceMap[key].sessions+=1; bySourceMap[key].hrs+=s.hrs; bySourceMap[key].items.push(s);
     });
     return {
@@ -963,62 +1102,61 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var rangeStart = fromISO(f.range.start), rangeEnd = fromISO(f.range.end);
     var rangeLabel = fmtWeekRange(rangeStart,rangeEnd);
     var wrap = e("div",{},[]);
-    var backBtn = e("button",{ onclick:function(){ UI.fortnightOffset-=1; UI.expandedSrc=null; render(); }, title:"Previous fortnight", style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"7px", padding:"5px 12px", fontSize:"14px", cursor:"pointer" } },["‹"]);
-    var nextBtn = e("button",{ disabled:UI.fortnightOffset===0, onclick:function(){ if(UI.fortnightOffset<0){ UI.fortnightOffset+=1; UI.expandedSrc=null; render(); } }, title:"Next fortnight", style:{ background:"var(--card)", border:"1px solid var(--border)", color:UI.fortnightOffset===0?"var(--muted)":"var(--text-dim)", borderRadius:"7px", padding:"5px 12px", fontSize:"14px", cursor:UI.fortnightOffset===0?"not-allowed":"pointer", opacity:UI.fortnightOffset===0?"0.45":"1" } },["›"]);
+    var backBtn = e("button",{ onclick:function(){ UI.fortnightOffset-=1; UI.expandedSrc=null; render(); }, title:"Previous fortnight", style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"7px", padding:"5px 12px", fontSize:"16px", cursor:"pointer" } },["‹"]);
+    var nextBtn = e("button",{ disabled:UI.fortnightOffset===0, onclick:function(){ if(UI.fortnightOffset<0){ UI.fortnightOffset+=1; UI.expandedSrc=null; render(); } }, title:"Next fortnight", style:{ background:"var(--card)", border:"1px solid var(--border)", color:UI.fortnightOffset===0?"var(--text-dim)":"var(--text-dim)", borderRadius:"7px", padding:"5px 12px", fontSize:"16px", cursor:UI.fortnightOffset===0?"not-allowed":"pointer", opacity:UI.fortnightOffset===0?"0.45":"1" } },["›"]);
     var nav = e("div",{ style:{ display:"flex", alignItems:"center", gap:"7px" } },[
       backBtn,
-      e("span",{ style:{ color:"var(--white)", fontSize:"11px", fontWeight:"700", minWidth:"150px", textAlign:"center" } },[rangeLabel]),
       nextBtn,
-      UI.fortnightOffset!==0 ? btn("Current","ghost",function(){ UI.fortnightOffset=0; UI.expandedSrc=null; render(); },{fontSize:"9px",padding:"5px 10px"}) : null
+      UI.fortnightOffset!==0 ? btn("Current","ghost",function(){ UI.fortnightOffset=0; UI.expandedSrc=null; render(); }) : null
     ]);
-    wrap.appendChild(sectionHeader((UI.fortnightOffset===0?"This fortnight":"Previous fortnight")+" — "+rangeLabel+(UI.fortnightOffset===0?" · sessions to date":" · complete"),nav));
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:"12px" } },[
-      statCard("Fortnight income", money(f.income), f.sessions.length+" sessions", null, true),
+    wrap.appendChild(sectionHeader(fmtFortnight(rangeStart,rangeEnd),nav));
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-5)", gap:"12px" } },[
+      statCard("Fortnight income", money(f.income), f.sessions.length+" sessions"),
       statCard("Expenses", money(f.expenseTotal), f.expenses.length+" logged", "var(--red)"),
-      statCard("Net earnings", money(f.net), "Income minus expenses", f.net>=0?"var(--accent)":"var(--red)", f.net>=0),
-      statCard("Fortnight hours", f.hours.toFixed(1)+"h", rangeLabel, "var(--gold)"),
-      statCard("Avg / session", f.sessions.length>0 ? money(f.income/f.sessions.length) : "—", null, "var(--blue)")
+      statCard("Net earnings", money(f.net), "Income minus expenses", f.net>=0?null:"var(--red)"),
+      statCard("Fortnight hours", f.hours.toFixed(1)+"h", rangeLabel),
+      statCard("Avg / session", f.sessions.length>0 ? money(f.income/f.sessions.length) : "—", null)
     ]));
 
     var sourceRows = card([
       f.bySource.length===0
-        ? e("div",{ style:{ padding:"28px 18px", color:"var(--muted)", fontSize:"12px", textAlign:"center" } },["No completed sessions logged in this fortnight"])
+        ? e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"14px", textAlign:"center" } },["No completed sessions logged in this fortnight"])
         : e("div",{}, f.bySource.map(function(s,i){
             var open = UI.expandedSrc===s.key;
             var rows = [ e("div",{ class:"row-hover", onclick:function(){ UI.expandedSrc = open?null:s.key; render(); }, style:{ display:"flex", alignItems:"center", padding:"12px 18px", borderTop: i>0?"1px solid var(--border)":"none", background: open?"var(--card-hi)":"transparent" } },[
               e("div",{ style:{ display:"flex", alignItems:"center", gap:"9px", flex:"1" } },[
                 dot(s.color,8),
-                e("span",{ style:{ color:"var(--white)", fontSize:"13px", fontWeight:"700" } },[s.name]),
-                e("span",{ style:{ color:"var(--muted)", fontSize:"10px" } },["×"+s.sessions])
+                e("span",{ style:{ color:"var(--ink)", fontSize:"15px", fontWeight:"700" } },[s.name]),
+                e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },["×"+s.sessions])
               ]),
-              e("span",{ style:{ color:"var(--text-dim)", fontFamily:"var(--font-mono)", fontSize:"11px", marginRight:"14px" } },[s.hrs.toFixed(1)+"h"]),
-              e("span",{ style:{ color:s.color, fontFamily:"var(--font-mono)", fontSize:"13px", fontWeight:"700", minWidth:"54px", textAlign:"right" } },[money(s.value)]),
-              e("span",{ style:{ color:"var(--muted)", fontSize:"11px", marginLeft:"10px" } },[open?"▲":"▼"])
+              e("span",{ style:{ color:"var(--text-dim)", fontVariantNumeric:"tabular-nums", fontSize:"13px", marginRight:"14px" } },[s.hrs.toFixed(1)+"h"]),
+              e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"15px", fontWeight:"700", minWidth:"54px", textAlign:"right" } },[money(s.value)]),
+              e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginLeft:"10px" } },[open?"▲":"▼"])
             ])];
             if(open){
               s.items.slice().sort(function(a,b){return a.date.localeCompare(b.date);}).forEach(function(item){
-                rows.push(e("div",{ class:"fade-in", style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 18px 8px 38px", borderTop:"1px solid #1e244020", background:"var(--surface)" } },[
-                  e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px", fontFamily:"var(--font-mono)" } },[fmtDateWithDay(item.date)]),
-                  e("span",{ style:{ color:"var(--muted)", fontSize:"10px" } },[item.hrs+"h × $"+studentRate(item.key)+"/hr"]),
-                  e("span",{ style:{ color:s.color, fontFamily:"var(--font-mono)", fontSize:"12px", fontWeight:"700" } },[money(earn(item))])
+                rows.push(e("div",{ class:"fade-in", style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"8px 18px 8px 38px", borderTop:"1px solid var(--border)", background:"var(--surface)" } },[
+                  e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontVariantNumeric:"tabular-nums" } },[fmtDateWithDay(item.date)]),
+                  e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[item.hrs+"h × $"+studentRate(item.key)+"/hr"]),
+                  e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"14px", fontWeight:"700" } },[money(earn(item))])
                 ]));
               });
             }
             return e("div",{},rows);
           })),
       e("div",{ style:{ padding:"11px 18px", borderTop:"1px solid var(--border)", display:"flex", justifyContent:"space-between" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },["Total · "+f.hours.toFixed(1)+"h"]),
-        e("span",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"13px" } },[money(f.income)])
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },["Total · "+f.hours.toFixed(1)+"h"]),
+        e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"15px" } },[money(f.income)])
       ])
     ]);
 
     var mixCard = card([
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"14px" } },["Income mix"]),
+      e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"14px" } },["Income mix"]),
       e("div",{ style:{ display:"flex", justifyContent:"center" } },[ donut(f.bySource.map(function(s){return {name:s.name,value:s.value,color:s.color};}), 190) ]),
       legend(f.bySource.map(function(s){return {name:s.name,value:s.value,color:s.color};}))
     ], { padding:"18px" });
 
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1.1fr 1fr", gap:"18px", marginTop:"18px" } },[ sourceRows, mixCard ]));
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-a)", gap:"18px", marginTop:"18px" } },[ sourceRows, mixCard ]));
     return wrap;
   }
 
@@ -1028,22 +1166,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if(!info) return null;
     var sessions = S.sessions.filter(function(s){ return s.key===key && !isFuture(s); });
     var total = sumE(sessions);
-    return e("div",{ class:"hover-card", onclick:function(){ UI.selectedStudent=key; UI.calMonthOffset=0; render(); }, style:{ background:"var(--card)", border:"1px solid var(--border)", borderRadius:"14px", padding:"18px", cursor:"pointer" } },[
+    return e("div",{ class:"hover-card", onclick:function(){ UI.selectedStudent=key; UI.calMonthOffset=0; render(); }, style:{ background:"var(--card)", border:"1px solid var(--border)", borderRadius:"var(--radius)", padding:"18px", cursor:"pointer" } },[
       e("div",{ style:{ display:"flex", alignItems:"center", gap:"12px", marginBottom:"14px" } },[
-        e("div",{ style:{ width:"40px", height:"40px", borderRadius:"50%", background:info.color+"20", border:"2px solid "+info.color+"50", display:"flex", alignItems:"center", justifyContent:"center", color:info.color, fontWeight:"800", fontSize:"17px" } },[info.name[0]]),
+        e("div",{ style:{ width:"40px", height:"40px", borderRadius:"50%", background:info.color+"20", border:"2px solid "+info.color+"50", display:"flex", alignItems:"center", justifyContent:"center", color:deep(info.color), fontWeight:"700", fontSize:"17px" } },[info.name[0]]),
         e("div",{},[
-          e("div",{ style:{ color:"var(--white)", fontWeight:"800", fontSize:"14px" } },[info.name]),
-          e("div",{ style:{ color:"var(--muted)", fontSize:"10px", marginTop:"2px" } },[info.subject+" · $"+info.rate+"/hr · "+info.platform])
+          e("div",{ style:{ color:"var(--ink)", fontWeight:"700", fontSize:"16px" } },[info.name]),
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginTop:"2px" } },[info.subject+" · $"+info.rate+"/hr · "+info.platform])
         ])
       ]),
       e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:"8px" } },[
         e("div",{ style:{ background:"var(--surface)", borderRadius:"8px", padding:"7px 8px", textAlign:"center" } },[
-          e("div",{ style:{ color:"var(--muted)", fontSize:"8px", textTransform:"uppercase", letterSpacing:"0.08em" } },["Sessions"]),
-          e("div",{ style:{ color:"var(--blue)", fontFamily:"var(--font-mono)", fontSize:"12px", fontWeight:"700", marginTop:"2px" } },[String(sessions.length)])
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px"} },["Sessions"]),
+          e("div",{ style:{ color:"var(--blue)", fontVariantNumeric:"tabular-nums", fontSize:"14px", fontWeight:"700", marginTop:"2px" } },[String(sessions.length)])
         ]),
         e("div",{ style:{ background:"var(--surface)", borderRadius:"8px", padding:"7px 8px", textAlign:"center" } },[
-          e("div",{ style:{ color:"var(--muted)", fontSize:"8px", textTransform:"uppercase", letterSpacing:"0.08em" } },["Earned"]),
-          e("div",{ style:{ color:info.color, fontFamily:"var(--font-mono)", fontSize:"12px", fontWeight:"700", marginTop:"2px" } },[money(total)])
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px"} },["Earned"]),
+          e("div",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"14px", fontWeight:"700", marginTop:"2px" } },[money(total)])
         ])
       ])
     ]);
@@ -1095,8 +1233,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var leadDays = (viewDate.getDay()+6)%7; // days back to the preceding Monday
     var gridStart = addDays(viewDate, -leadDays);
     function dayCell(iso, dayNum, inMonth, isToday, existing){
-      var bg = existing ? info.color+"25" : (isToday ? "var(--accent-dim)" : "var(--surface)");
-      var bd = existing ? info.color+"60" : (isToday ? "var(--accent-mid)" : "var(--border)");
+      var bg = existing ? info.color+"25" : (isToday ? "var(--brand-dim)" : "var(--surface)");
+      var bd = existing ? info.color+"60" : (isToday ? "var(--brand-mid)" : "var(--border)");
       return e("div",{
         title: existing ? ("Logged "+existing.hrs+"h — click to remove") : ("Click to log "+UI.logHours+"h"),
         onclick:function(){
@@ -1107,12 +1245,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         },
         style:{ cursor:"pointer", background:bg, border:"1px solid "+bd, borderRadius:"8px", padding:"6px 4px", textAlign:"center", minHeight:"46px", display:"flex", flexDirection:"column", justifyContent:"center", opacity: inMonth?"1":"0.35" }
       },[
-        e("div",{ style:{ color: existing?info.color:(isToday?"var(--accent)":"var(--text-dim)"), fontFamily:"var(--font-mono)", fontSize:"12px", fontWeight:"700" } },[String(dayNum)]),
-        existing ? e("div",{ style:{ color:info.color, fontSize:"8px", fontFamily:"var(--font-mono)", marginTop:"1px" } },[existing.hrs+"h"]) : null
+        e("div",{ style:{ color: existing?deep(info.color):(isToday?"var(--brand)":"var(--text-dim)"), fontVariantNumeric:"tabular-nums", fontSize:"14px", fontWeight:"700" } },[String(dayNum)]),
+        existing ? e("div",{ style:{ color:deep(info.color), fontSize:"12px", fontVariantNumeric:"tabular-nums", marginTop:"1px" } },[existing.hrs+"h"]) : null
       ]);
     }
-    var weekdayHeader = e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:"6px", marginBottom:"2px" } }, DAY_ABBR.map(function(d){
-      return e("div",{ style:{ textAlign:"center", color:"var(--muted)", fontSize:"8px", textTransform:"uppercase", letterSpacing:"0.06em" } },[d]);
+    var weekdayHeader = e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(7,minmax(0,1fr))", gap:"6px", marginBottom:"2px" } }, DAY_ABBR.map(function(d){
+      return e("div",{ style:{ textAlign:"center", color:"var(--text-dim)", fontSize:"12px"} },[d]);
     }));
     var weekRows = [];
     for(var w=0; w<6; w++){
@@ -1123,92 +1261,92 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         var existingSession = S.sessions.find(function(s){ return s.key===key && s.date===iso2; });
         cells.push(dayCell(iso2, dt.getDate(), dt.getMonth()===viewDate.getMonth(), iso2===TODAY, existingSession));
       }
-      weekRows.push(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:"6px" } }, cells));
+      weekRows.push(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(7,minmax(0,1fr))", gap:"6px" } }, cells));
     }
     var monthNav = e("div",{ style:{ display:"flex", alignItems:"center", gap:"8px" } },[
-      e("button",{ onclick:function(){ UI.calMonthOffset -= 1; render(); }, style:{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"3px 9px", fontSize:"12px", cursor:"pointer" } },["‹"]),
-      e("span",{ style:{ color:"var(--white)", fontSize:"11px", fontWeight:"700", minWidth:"70px", textAlign:"center" } },[monthLabel]),
-      e("button",{ onclick:function(){ UI.calMonthOffset += 1; render(); }, style:{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"3px 9px", fontSize:"12px", cursor:"pointer" } },["›"]),
-      UI.calMonthOffset!==0 ? e("button",{ onclick:function(){ UI.calMonthOffset=0; render(); }, style:{ background:"transparent", border:"none", color:"var(--accent)", fontSize:"10px", cursor:"pointer", textDecoration:"underline", padding:"0" } },["Today"]) : null
+      e("button",{ onclick:function(){ UI.calMonthOffset -= 1; render(); }, style:{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"3px 9px", fontSize:"14px", cursor:"pointer" } },["‹"]),
+      e("span",{ style:{ color:"var(--ink)", fontSize:"13px", fontWeight:"700", minWidth:"70px", textAlign:"center" } },[monthLabel]),
+      e("button",{ onclick:function(){ UI.calMonthOffset += 1; render(); }, style:{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"3px 9px", fontSize:"14px", cursor:"pointer" } },["›"]),
+      UI.calMonthOffset!==0 ? e("button",{ onclick:function(){ UI.calMonthOffset=0; render(); }, style:{ background:"transparent", border:"none", color:"var(--accent)", fontSize:"13px", cursor:"pointer", textDecoration:"underline", padding:"0" } },["Today"]) : null
     ]);
     var hourPicker = e("div",{ style:{ display:"flex", gap:"6px", flexWrap:"wrap" } }, HOUR_OPTIONS.map(function(h){
       var active = UI.logHours===h;
       return e("button",{ onclick:function(){ UI.logHours=h; render(); }, style:{
-        background: active?"var(--accent-dim)":"var(--surface)", color: active?"var(--accent)":"var(--text-dim)",
-        border:"1px solid "+(active?"#00f5c450":"var(--border)"), borderRadius:"6px", padding:"4px 9px",
-        fontSize:"10px", fontWeight:"700", cursor:"pointer", fontFamily:"var(--font-mono)"
+        background: active?"var(--brand-dim)":"var(--surface)", color: active?"var(--brand)":"var(--text-dim)",
+        border:"1px solid "+(active?"var(--brand-mid)":"var(--border)"), borderRadius:"6px", padding:"4px 9px",
+        fontSize:"13px", fontWeight:"700", cursor:"pointer", fontVariantNumeric:"tabular-nums"
       } },[h+"h"]);
     }));
 
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader(info.name+" — Profile", e("div",{ style:{ display:"flex", gap:"8px" } },[
-      btn("🗑 Remove student","danger",removeStudent,{fontSize:"10px",padding:"5px 12px"}),
-      btn("← All students","ghost",function(){ UI.selectedStudent=null; render(); },{fontSize:"10px",padding:"5px 12px"})
+    wrap.appendChild(sectionHeader(info.name, e("div",{ style:{ display:"flex", gap:"8px" } },[
+      btn("Remove student","danger",removeStudent),
+      btn("← All students","ghost",function(){ UI.selectedStudent=null; render(); })
     ])));
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1.5fr", gap:"18px" } },[
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-c)", gap:"18px" } },[
       card([
         e("div",{ style:{ display:"flex", alignItems:"center", gap:"14px", marginBottom:"20px" } },[
-          e("div",{ style:{ width:"52px", height:"52px", borderRadius:"50%", background:info.color+"20", border:"2px solid "+info.color+"50", display:"flex", alignItems:"center", justifyContent:"center", color:info.color, fontWeight:"800", fontSize:"22px" } },[info.name[0]]),
+          e("div",{ style:{ width:"52px", height:"52px", borderRadius:"50%", background:info.color+"20", border:"2px solid "+info.color+"50", display:"flex", alignItems:"center", justifyContent:"center", color:deep(info.color), fontWeight:"700", fontSize:"22px" } },[info.name[0]]),
           e("div",{},[
-            e("div",{ style:{ color:"var(--white)", fontWeight:"800", fontSize:"18px" } },[info.name]),
-            e("div",{ style:{ color:"var(--muted)", fontSize:"11px", marginTop:"3px" } },[info.subject+" · $"+info.rate+"/hr · "+info.platform])
+            e("div",{ style:{ color:"var(--ink)", fontWeight:"700", fontSize:"20px" } },[info.name]),
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginTop:"3px" } },[info.subject+" · $"+info.rate+"/hr · "+info.platform])
           ])
         ]),
         e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px" } },[
           e("div",{ style:{ background:"var(--surface)", borderRadius:"10px", padding:"12px 14px" } },[
-            e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:"4px" } },["FY Earned"]),
-            e("div",{ style:{ color:info.color, fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"16px" } },[money(earned)])
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px", marginBottom:"4px" } },["Earned"]),
+            e("div",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"18px" } },[money(earned)])
           ]),
           e("div",{ style:{ background:"var(--surface)", borderRadius:"10px", padding:"12px 14px" } },[
-            e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:"4px" } },["Sessions"]),
-            e("div",{ style:{ color:"var(--blue)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"16px" } },[String(sessions.length)])
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px", marginBottom:"4px" } },["Sessions"]),
+            e("div",{ style:{ color:"var(--blue)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"18px" } },[String(sessions.length)])
           ]),
           e("div",{ style:{ background:"var(--surface)", borderRadius:"10px", padding:"12px 14px" } },[
-            e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:"4px" } },["Attendance"]),
-            e("div",{ style:{ color: attendRate>=75?"var(--accent)":"var(--red)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"16px" } },[attendRate+"%"])
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px", marginBottom:"4px" } },["Attendance"]),
+            e("div",{ style:{ color: attendRate>=75?"var(--accent)":"var(--red)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"18px" } },[attendRate+"%"])
           ])
         ]),
         e("div",{ style:{ marginTop:"14px", display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px" } },[
           e("div",{},[
-            e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"6px" } },["Name"]),
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"6px" } },["Name"]),
             nameInput
           ]),
           e("div",{},[
-            e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"6px" } },["Subject"]),
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"6px" } },["Subject"]),
             subjectInput
           ]),
           e("div",{},[
-            e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"6px" } },["Platform"]),
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"6px" } },["Platform"]),
             platformInput
           ]),
           e("div",{},[
-            e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"6px" } },["Hourly rate ($)"]),
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"6px" } },["Hourly rate ($)"]),
             rateInput
           ])
         ]),
-        e("div",{ style:{ marginTop:"10px", color:"var(--muted)", fontSize:"10px" } },["Tab/click away from a field to save"]),
+        e("div",{ style:{ marginTop:"10px", color:"var(--text-dim)", fontSize:"13px" } },["Tab/click away from a field to save"]),
         e("div",{ style:{ marginTop:"14px" } },[
-          e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"6px" } },["Parent email — for the Email to Parent button"]),
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"6px" } },["Parent email — for the Email to Parent button"]),
           parentEmailInput
         ])
-      ]),
+      ], { padding:"20px" }),
       e("div",{ style:{ display:"flex", flexDirection:"column", gap:"14px" } },[
         card([
           e("div",{ style:{ padding:"14px 18px 10px", borderBottom:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:"8px" } },[
-            e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Click a day to log a session"]),
+            e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Tap a day to log a session"]),
             monthNav
           ]),
           e("div",{ style:{ padding:"12px 18px 4px" } },[ hourPicker ]),
           e("div",{ style:{ padding:"10px 18px 14px", display:"flex", flexDirection:"column", gap:"6px" } },[ weekdayHeader ].concat(weekRows)),
-          e("div",{ style:{ padding:"0 18px 14px", color:"var(--muted)", fontSize:"10px" } },["Click a logged day again to remove it. Faded days belong to the adjacent month."])
+          e("div",{ style:{ padding:"0 18px 14px", color:"var(--text-dim)", fontSize:"13px" } },["Tap a logged day again to remove it. Faded days belong to the adjacent month."])
         ]),
         card([
           e("div",{ style:{ padding:"14px 18px 10px", borderBottom:"1px solid var(--border)" } },[
-            e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["All sessions"])
+            e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["All sessions"])
           ]),
           e("div",{ style:{ padding:"12px 18px", display:"flex", flexWrap:"wrap", gap:"4px", maxHeight:"140px", overflowY:"auto" } },
             sessions.map(function(s){
-              return e("div",{ style:{ background:info.color+"15", border:"1px solid "+info.color+"30", borderRadius:"6px", padding:"3px 8px", fontSize:"10px", color:info.color, fontFamily:"var(--font-mono)" } },[fmtDateWithDay(s.date)+" · "+s.hrs+"h"]);
+              return e("div",{ style:{ background:info.color+"15", border:"1px solid "+info.color+"30", borderRadius:"6px", padding:"3px 8px", fontSize:"13px", color:deep(info.color), fontVariantNumeric:"tabular-nums" } },[fmtDateWithDay(s.date)+" · "+s.hrs+"h"]);
             })
           )
         ])
@@ -1221,13 +1359,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if(UI.selectedStudent && S.students[UI.selectedStudent]) return studentProfile(UI.selectedStudent);
     var d = derived();
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader("Students", btn(UI.showAddStudent?"cancel":"+ add student", UI.showAddStudent?"ghost":"primary", function(){ UI.showAddStudent=!UI.showAddStudent; render(); }, {fontSize:"10px", padding:"5px 12px"})));
+    wrap.appendChild(sectionHeader(d.billable.length+" student"+(d.billable.length===1?"":"s"), btn(UI.showAddStudent?"cancel":"+ add student", UI.showAddStudent?"ghost":"primary", function(){ UI.showAddStudent=!UI.showAddStudent; render(); })));
     if(UI.showAddStudent){
       var nameInput = e("input",{ type:"text", placeholder:"Student name" });
       var subjectInput = e("input",{ type:"text", placeholder:"Subject (optional)" });
       var rateInput2 = e("input",{ type:"number", placeholder:"Rate $/hr ("+DEFAULT_RATE+")" });
       wrap.appendChild(card([
-        e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1fr 140px auto", gap:"8px" } },[
+        e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-form)", gap:"8px" } },[
           nameInput, subjectInput, rateInput2,
           btn("Add","primary",function(){
             var name = nameInput.value.trim();
@@ -1240,14 +1378,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             UI.selectedStudent = key;
             UI.calMonthOffset = 0;
             render();
-          },{fontSize:"10px", padding:"8px 14px"})
+          })
         ])
       ], { padding:"14px 18px", marginBottom:"14px" }));
     }
     if(d.billable.length===0){
-      wrap.appendChild(e("div",{ style:{ color:"var(--muted)", fontSize:"13px", padding:"40px 0", textAlign:"center" } },["No students yet.", e("br",{}), "Click + add student above to create your first one."]));
+      wrap.appendChild(e("div",{ style:{ color:"var(--text-dim)", fontSize:"15px", padding:"40px 0", textAlign:"center" } },["No students yet.", e("br",{}), "Click + add student above to create your first one."]));
     } else {
-      wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"14px" } }, d.billable.map(studentCard)));
+      wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-3)", gap:"14px" } }, d.billable.map(studentCard)));
     }
     return wrap;
   }
@@ -1255,19 +1393,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   // ── FY ────────────────────────────────────────────────────────────────────
   function fyRow(m, i){
     return e("tr",{ style:{ borderTop:"1px solid var(--border)" } },[
-      e("td",{ style:{ padding:"10px 16px" } },[
+      e("td",{ style:{ padding:"var(--cell)" } },[
         e("div",{ style:{ display:"flex", alignItems:"center", gap:"8px" } },[
-          e("span",{ style:{ color:"var(--text)", fontSize:"12px", fontWeight:"700" } },[m.month]),
-          m.isCurrent ? pill("LIVE","var(--gold)","var(--gold-dim)","#f5c40030") : null
+          e("span",{ style:{ color:"var(--ink)", fontSize:"14px", fontWeight:"700" } },[m.month]),
+          m.isCurrent ? pill("Now","var(--gold)","var(--gold-dim)","var(--gold-mid)") : null
         ]),
         e("div",{ style:{ marginTop:"5px", height:"3px", background:"var(--surface)", borderRadius:"99px", overflow:"hidden" } },[
           e("div",{ style:{ width: (((m.income||0)/(fyDataMax||1))*100)+"%", height:"100%", background:"var(--accent)", borderRadius:"99px" } })
         ])
       ]),
-      e("td",{ style:{ padding:"10px 16px", textAlign:"right", color:"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"12px" } },[money(m.income||0)]),
-      e("td",{ style:{ padding:"10px 16px", textAlign:"right", color:"var(--red)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"12px" } },[money(m.expenses||0)]),
-      e("td",{ style:{ padding:"10px 16px", textAlign:"right", color: m.net>=0?"var(--accent)":"var(--red)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"12px" } },[money(m.net||0)]),
-      e("td",{ style:{ padding:"10px 16px", textAlign:"right", color:"var(--gold)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"12px" } },[money(m.cumulative||0)])
+      e("td",{ style:{ padding:"var(--cell)", textAlign:"right", color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"14px" } },[money(m.income||0)]),
+      e("td",{ style:{ padding:"var(--cell)", textAlign:"right", color:"var(--red)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"14px" } },[money(m.expenses||0)]),
+      e("td",{ style:{ padding:"var(--cell)", textAlign:"right", color: m.net>=0?"var(--accent)":"var(--red)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"14px" } },[money(m.net||0)]),
+      e("td",{ style:{ padding:"var(--cell)", textAlign:"right", color:"var(--gold)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"14px" } },[money(m.cumulative||0)])
     ]);
   }
   var fyDataMax = 1;
@@ -1276,26 +1414,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var d = derived();
     fyDataMax = d.maxIncome;
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader("Trailing 12 months"));
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"12px" } },[
-      statCard("Income", money(d.fyIncome), null, null, true),
+    wrap.appendChild(sectionHeader("Last 12 months"));
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-4)", gap:"12px" } },[
+      statCard("Income", money(d.fyIncome)),
       statCard("Expenses", money(d.fyExp), null, "var(--red)"),
-      statCard("Net", money(d.fyIncome-d.fyExp), null, "var(--gold)", true),
-      statCard("Avg net/mo", money((d.fyIncome-d.fyExp)/12), null, "var(--blue)")
+      statCard("Net", money(d.fyIncome-d.fyExp), null),
+      statCard("Avg net/mo", money((d.fyIncome-d.fyExp)/12), null)
     ]));
     wrap.appendChild(sectionHeader("Monthly performance"));
     var table = e("table",{},[
       e("thead",{},[ e("tr",{ style:{ background:"var(--surface)" } }, ["Month","Income","Exp","Net","Running"].map(function(h){
-        return e("th",{ style:{ padding:"10px 16px", textAlign: h==="Month"?"left":"right", color:"var(--muted)", fontSize:"9px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em" } },[h]);
+        return e("th",{ style:{ padding:"var(--cell)", textAlign: h==="Month"?"left":"right", color:"var(--text-dim)", fontSize:"12px", fontWeight:"700"} },[h]);
       })) ]),
       e("tbody",{}, d.fyData.map(fyRow))
     ]);
-    wrap.appendChild(card([ e("div",{ style:{ overflowX:"auto" } },[table]) ], { overflow:"visible" }));
+    wrap.appendChild(card([ e("div",{ style:{ overflowX:"auto" } },[table]) ]));
 
     wrap.appendChild(sectionHeader("Savings & investments"));
     var newSavInput = e("input",{ type:"number", placeholder:"e.g. 3400" });
     var newInvInput = e("input",{ type:"number", placeholder:"e.g. 1400" });
-    var preview = e("div",{ style:{ background:"var(--gold-dim)", border:"1px solid #f5c40030", borderRadius:"7px", padding:"7px 11px", fontSize:"10px", color:"var(--gold)", display:"none" } },["Preview total: $0"]);
+    var preview = e("div",{ style:{ background:"var(--gold-dim)", border:"1px solid var(--gold-mid)", borderRadius:"7px", padding:"7px 11px", fontSize:"13px", color:"var(--gold)", display:"none" } },["Preview total: $0"]);
     function updatePreview(){
       var s = parseFloat(newSavInput.value)||0, iv = parseFloat(newInvInput.value)||0;
       if(newSavInput.value || newInvInput.value){ preview.style.display="block"; preview.textContent = "Preview total: "+money(s+iv); }
@@ -1304,18 +1442,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     newSavInput.addEventListener("input", updatePreview);
     newInvInput.addEventListener("input", updatePreview);
 
-    var chartData = S.savingsHistory.map(function(x){ return { label:x.month, bars:[ {name:"Savings", value:x.savings, color:"var(--accent)".replace("var(--accent)","#00f5c4")}, {name:"Investments", value:x.investments, color:"#f5c400"} ] }; });
+    var chartData = S.savingsHistory.map(function(x){ return { label:x.month, bars:[ {name:"Savings", value:x.savings, color:"#5b3fd6"}, {name:"Investments", value:x.investments, color:"#12a37a"} ] }; });
 
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1.6fr 1fr", gap:"18px" } },[
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-b)", gap:"18px" } },[
       card([
-        e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"14px" } },["Balance history"]),
-        chartData.length ? groupedBars(chartData, 200) : e("div",{ style:{ color:"var(--muted)", fontSize:"12px", textAlign:"center", padding:"40px 0" } },["No updates logged yet — add one to start the chart"])
+        e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"14px" } },["Balance history"]),
+        chartData.length ? groupedBars(chartData, 200) : e("div",{ style:{ color:"var(--text-dim)", fontSize:"14px", textAlign:"center", padding:"40px 0" } },["No updates logged yet — add one to start the chart"])
       ], { padding:"22px" }),
       card([
-        e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"14px" } },["Add this month's update"]),
+        e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"14px" } },["Add this month's update"]),
         e("div",{ style:{ display:"flex", flexDirection:"column", gap:"8px" } },[
-          e("div",{},[ e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"4px" } },["Savings ($)"]), newSavInput ]),
-          e("div",{},[ e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"4px" } },["Investments ($)"]), newInvInput ]),
+          e("div",{},[ e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"4px" } },["Savings ($)"]), newSavInput ]),
+          e("div",{},[ e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"4px" } },["Investments ($)"]), newInvInput ]),
           preview,
           btn("Save update","primary",function(){
             var s = parseFloat(newSavInput.value), iv = parseFloat(newInvInput.value);
@@ -1345,36 +1483,36 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return card([
       e("div",{ style:{ padding:"14px 16px 10px", borderBottom:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"flex-start" } },[
         e("div",{},[
-          e("div",{ style:{ display:"flex", alignItems:"center", gap:"7px", marginBottom:"3px" } },[ dot(info.color), e("span",{ style:{ color:"var(--white)", fontWeight:"700", fontSize:"13px" } },[info.name]) ]),
-          e("div",{ style:{ color:"var(--muted)", fontSize:"10px" } },[sorted.length+" session"+(sorted.length!==1?"s":"")+" · "+money(total)]),
-          e("div",{ style:{ color:"var(--muted)", fontSize:"9px", marginTop:"2px" } },["Next invoice: #"+nextInvNum])
+          e("div",{ style:{ display:"flex", alignItems:"center", gap:"7px", marginBottom:"3px" } },[ dot(info.color), e("span",{ style:{ color:"var(--ink)", fontWeight:"700", fontSize:"15px" } },[info.name]) ]),
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[sorted.length+" session"+(sorted.length!==1?"s":"")+" · "+money(total)]),
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px", marginTop:"2px" } },["Next invoice: #"+nextInvNum])
         ]),
         e("div",{ style:{ textAlign:"right" } },[
-          e("div",{ style:{ color: allPaid?"var(--accent)":"var(--gold)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"14px" } },[money(allPaid?total:dueAmt)]),
-          e("div",{ style:{ color: allPaid?"var(--accent)":"var(--gold)", fontSize:"9px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.08em", marginTop:"2px" } },[allPaid?"✓ all paid":(paidAmt>0?"balance due":"due")])
+          e("div",{ style:{ color: allPaid?"var(--accent)":"var(--gold)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"16px" } },[money(allPaid?total:dueAmt)]),
+          e("div",{ style:{ color: allPaid?"var(--accent)":"var(--gold)", fontSize:"12px", fontWeight:"700", marginTop:"2px" } },[allPaid?"✓ all paid":(paidAmt>0?"balance due":"due")])
         ])
       ]),
       e("div",{}, sorted.map(function(s){
-        return e("div",{ style:{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:"8px", padding:"7px 16px", borderTop:"1px solid #1e244020" } },[
-          e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontFamily:"var(--font-mono)", flex:"1" } },[fmtDateWithDay(s.date)+(isFuture(s)?" · upcoming":"")+" · "+s.hrs+"h"]),
-          e("span",{ style:{ color:"var(--muted)", fontSize:"10px", fontFamily:"var(--font-mono)" } },[money(earn(s))]),
+        return e("div",{ style:{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:"8px", padding:"7px 16px", borderTop:"1px solid var(--border)" } },[
+          e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontVariantNumeric:"tabular-nums", flex:"1" } },[fmtDateWithDay(s.date)+(isFuture(s)?" · upcoming":"")+" · "+s.hrs+"h"]),
+          e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontVariantNumeric:"tabular-nums" } },[money(earn(s))]),
           e("button",{ onclick:function(){ s.paid = !s.paid; render(); }, style:{
             background: s.paid?"var(--accent-dim)":"var(--gold-dim)", color: s.paid?"var(--accent)":"var(--gold)",
-            border:"1px solid "+(s.paid?"#00f5c450":"#f5c40040"), borderRadius:"5px", padding:"2px 8px",
-            fontSize:"9px", fontWeight:"700", cursor:"pointer", textTransform:"uppercase", letterSpacing:"0.04em"
+            border:"1px solid "+(s.paid?"var(--accent-mid)":"var(--gold-mid)"), borderRadius:"5px", padding:"2px 8px",
+            fontSize:"12px", fontWeight:"700", cursor:"pointer", 
           } },[s.paid?"✓ paid":"due"]),
-          e("button",{ onclick:function(){ S.sessions = S.sessions.filter(function(x){return x.id!==s.id;}); render(); }, title:"Delete session", style:{ background:"none", border:"none", color:"var(--muted)", cursor:"pointer", fontSize:"11px", opacity:"0.6" } },["✕"])
+          e("button",{ onclick:function(){ S.sessions = S.sessions.filter(function(x){return x.id!==s.id;}); render(); }, title:"Delete session", style:{ background:"none", border:"none", color:"var(--text-dim)", cursor:"pointer", fontSize:"13px", opacity:"0.6" } },["✕"])
         ]);
       })),
-      e("div",{ style:{ padding:"9px 16px", borderTop:"1px solid #1e244020", display:"flex", justifyContent:"flex-end", gap:"6px" } },[
+      e("div",{ style:{ padding:"9px 16px", borderTop:"1px solid var(--border)", display:"flex", justifyContent:"flex-end", gap:"6px" } },[
         e("button",{ onclick:function(){ emailInvoiceToParent(key, rangeStart, rangeEnd, rangeLabel, this); }, style:{
           background:"transparent", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px",
-          padding:"4px 10px", fontSize:"10px", fontWeight:"700", cursor:"pointer", fontFamily:"var(--font-display)", letterSpacing:"0.04em", textTransform:"uppercase"
-        } },["✉️ Email"]),
+          padding:"4px 10px", fontSize:"13px", fontWeight:"700", cursor:"pointer"
+        } },["Email"]),
         e("button",{ onclick:function(){ UI.invoiceFor = { key:key, start:rangeStart, end:rangeEnd, label:rangeLabel }; render(); }, style:{
           background:"transparent", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px",
-          padding:"4px 10px", fontSize:"10px", fontWeight:"700", cursor:"pointer", fontFamily:"var(--font-display)", letterSpacing:"0.04em", textTransform:"uppercase"
-        } },["🧾 Invoice"])
+          padding:"4px 10px", fontSize:"13px", fontWeight:"700", cursor:"pointer"
+        } },["Invoice"])
       ])
     ], { overflow:"hidden" });
   }
@@ -1731,17 +1869,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
     var invoiceText = buildInvoiceText(key, start, end, label);
 
-    var copyBtn = btn("📋 Copy Invoice","ghost",function(){
+    var copyBtn = btn("Copy invoice","ghost",function(){
       copyToClipboard("<div>"+sheet.outerHTML+"</div>", invoiceText, copyBtn);
-    },{fontSize:"10px",padding:"6px 14px"});
+    });
 
-    var emailBtn = btn("✉️ Email to Parent","ghost",function(){
+    var emailBtn = btn("Email parent","ghost",function(){
       emailInvoiceToParent(key, start, end, label, emailBtn);
-    },{fontSize:"10px",padding:"6px 14px"});
+    });
 
-    var bar = e("div",{ class:"no-print", style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 28px", borderBottom:"1px solid var(--border)", background:"var(--surface)" } },[
-      btn("← Back to Payments","ghost",function(){ UI.invoiceFor=null; render(); },{fontSize:"10px",padding:"6px 14px"}),
-      e("div",{ style:{ display:"flex", gap:"8px" } },[ copyBtn, emailBtn, btn("⬇ Download PDF","primary",function(){ generateInvoicePdf(key, start, end, label); },{fontSize:"10px",padding:"6px 14px"}) ])
+    var bar = e("div",{ class:"no-print", style:{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:"10px", padding:"14px var(--gutter)", borderBottom:"1px solid var(--border)", background:"var(--surface)" } },[
+      btn("Back","ghost",function(){ UI.invoiceFor=null; render(); }),
+      e("div",{ style:{ display:"flex", gap:"8px", flexWrap:"wrap" } },[ copyBtn, emailBtn, btn("Download PDF","primary",function(){ generateInvoicePdf(key, start, end, label); }) ])
     ]);
 
     return e("div",{ style:{ minHeight:"100vh", background:"var(--bg)" } },[ bar, sheet ]);
@@ -1845,16 +1983,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   function reconcilePage(){
     var wrap = e("div",{ style:{ minHeight:"100vh", background:"var(--bg)" } },[]);
-    wrap.appendChild(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"14px 28px", borderBottom:"1px solid var(--border)", background:"var(--surface)" } },[
-      btn("← Back to Payments","ghost",function(){ UI.reconcileOpen=false; UI.reconcileTransactions=null; UI.reconcileConfirmed=[]; UI.reconcileError=null; UI.reconcileFileName=null; render(); },{fontSize:"10px",padding:"6px 14px"}),
-      e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px", fontWeight:"700" } },["Reconcile bank statement"])
+    wrap.appendChild(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:"10px", padding:"14px var(--gutter)", borderBottom:"1px solid var(--border)", background:"var(--surface)" } },[
+      btn("Back","ghost",function(){ UI.reconcileOpen=false; UI.reconcileTransactions=null; UI.reconcileConfirmed=[]; UI.reconcileError=null; UI.reconcileFileName=null; render(); }),
+      e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700" } },["Reconcile bank statement"])
     ]));
 
-    var inner = e("div",{ style:{ maxWidth:"720px", margin:"0 auto", padding:"24px 28px 60px" } },[]);
+    var inner = e("div",{ style:{ maxWidth:"720px", margin:"0 auto", padding:"24px var(--gutter) 60px" } },[]);
 
     inner.appendChild(card([
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:"8px" } },["How this works"]),
-      e("div",{ style:{ color:"var(--text)", fontSize:"12px", lineHeight:"1.7" } },[
+      e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"8px" } },["How this works"]),
+      e("div",{ style:{ color:"var(--ink)", fontSize:"14px", lineHeight:"1.7" } },[
         "1. In Westpac Online Banking, open the account → ", e("b",{},["Export"]), " → choose ", e("b",{},["CSV"]), " and a date range → download.", e("br",{}),
         "2. Upload that file below. It's parsed entirely in your browser — the file is never uploaded anywhere, no network request is made.", e("br",{}),
         "3. Deposits are matched against unpaid sessions by amount. Review each suggested match and confirm the ones that are correct."
@@ -1889,13 +2027,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     });
 
     inner.appendChild(card([
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:"10px" } },["Upload CSV"]),
+      e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"10px" } },["Upload CSV"]),
       fileInput,
-      UI.reconcileFileName ? e("div",{ style:{ color:"var(--muted)", fontSize:"10px", marginTop:"8px" } },["Loaded: "+UI.reconcileFileName]) : null
+      UI.reconcileFileName ? e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginTop:"8px" } },["Loaded: "+UI.reconcileFileName]) : null
     ], { padding:"16px 18px", marginBottom:"16px" }));
 
     if(UI.reconcileError){
-      inner.appendChild(e("div",{ style:{ background:"var(--red-dim)", border:"1px solid #ff4d6d30", borderRadius:"10px", padding:"12px 16px", color:"var(--red)", fontSize:"12px", marginBottom:"16px" } },[UI.reconcileError]));
+      inner.appendChild(e("div",{ style:{ background:"var(--red-dim)", border:"1px solid var(--red-mid)", borderRadius:"10px", padding:"12px 16px", color:"var(--red)", fontSize:"14px", marginBottom:"16px" } },[UI.reconcileError]));
     }
 
     if(UI.reconcileTransactions){
@@ -1909,10 +2047,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var matched = liveMatches.filter(function(m){ return m.candidates.length>0; });
       var noMatch = liveMatches.filter(function(m){ return m.candidates.length===0; });
 
-      inner.appendChild(e("div",{ style:{ display:"flex", gap:"10px", marginBottom:"16px" } },[
-        statCard("Transactions found", String(UI.reconcileTransactions.length), null, "var(--blue)"),
-        statCard("Possible matches", String(matched.length), null, "var(--gold)"),
-        statCard("Confirmed", String(UI.reconcileConfirmed.length), null, "var(--accent)")
+      inner.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-3)", gap:"10px", marginBottom:"16px" } },[
+        statCard("Transactions found", String(UI.reconcileTransactions.length), null),
+        statCard("Possible matches", String(matched.length), null),
+        statCard("Confirmed", String(UI.reconcileConfirmed.length), null)
       ]));
 
       if(matched.length>0){
@@ -1923,15 +2061,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           inner.appendChild(card([
             e("div",{ style:{ padding:"12px 16px", borderBottom:"1px solid var(--border)" } },[
               e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center" } },[
-                e("span",{ style:{ color:"var(--white)", fontSize:"12px", fontWeight:"700" } },[m.tx.description||"(no description)"]),
-                e("span",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"13px" } },[money(m.tx.amount)])
+                e("span",{ style:{ color:"var(--ink)", fontSize:"14px", fontWeight:"700" } },[m.tx.description||"(no description)"]),
+                e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"15px" } },[money(m.tx.amount)])
               ]),
-              e("div",{ style:{ color:"var(--muted)", fontSize:"10px", fontFamily:"var(--font-mono)", marginTop:"2px" } },[fmtDateDMY(m.tx.date)])
+              e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontVariantNumeric:"tabular-nums", marginTop:"2px" } },[fmtDateDMY(m.tx.date)])
             ]),
-            e("div",{ style:{ padding:"10px 16px", display:"flex", flexDirection:"column", gap:"6px" } }, m.candidates.map(function(c){
+            e("div",{ style:{ padding:"var(--cell)", display:"flex", flexDirection:"column", gap:"6px" } }, m.candidates.map(function(c){
               return e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:"10px" } },[
-                e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },[c.label]),
-                btn("✓ Confirm paid","primary",function(){
+                e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[c.label]),
+                btn("Confirm paid","primary",function(){
                   c.sessionIds.forEach(function(id){
                     var s = S.sessions.find(function(x){ return x.id===id; });
                     if(s) s.paid = true;
@@ -1939,22 +2077,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
                   UI.reconcileConfirmed.push({ i:originalIdx, label:c.label, tx:m.tx });
                   save();
                   render();
-                },{fontSize:"9px",padding:"4px 10px"})
+                })
               ]);
             }))
           ], { marginBottom:"10px" }));
         });
       } else {
-        inner.appendChild(e("div",{ style:{ color:"var(--muted)", fontSize:"13px", textAlign:"center", padding:"20px 0" } },["No unpaid sessions matched any deposit amount yet."]));
+        inner.appendChild(e("div",{ style:{ color:"var(--text-dim)", fontSize:"15px", textAlign:"center", padding:"20px 0" } },["No unpaid sessions matched any deposit amount yet."]));
       }
 
       if(UI.reconcileConfirmed.length>0){
         inner.appendChild(sectionHeader("Confirmed"));
         inner.appendChild(card([
           e("div",{}, UI.reconcileConfirmed.map(function(c,i){
-            return e("div",{ style:{ display:"flex", justifyContent:"space-between", padding:"8px 16px", borderTop: i>0?"1px solid #1e244020":"none" } },[
-              e("span",{ style:{ color:"var(--text)", fontSize:"11px" } },[fmtDateDMY(c.tx.date)+" · "+money(c.tx.amount)+" → "+c.label]),
-              e("span",{ style:{ color:"var(--accent)", fontSize:"11px" } },["✓"])
+            return e("div",{ style:{ display:"flex", justifyContent:"space-between", padding:"8px 16px", borderTop: i>0?"1px solid var(--border)":"none" } },[
+              e("span",{ style:{ color:"var(--ink)", fontSize:"13px" } },[fmtDateDMY(c.tx.date)+" · "+money(c.tx.amount)+" → "+c.label]),
+              e("span",{ style:{ color:"var(--accent)", fontSize:"13px" } },["✓"])
             ]);
           }))
         ], { marginBottom:"16px" }));
@@ -1964,9 +2102,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         inner.appendChild(sectionHeader(noMatch.length+" deposit"+(noMatch.length!==1?"s":"")+" with no matching unpaid session"));
         inner.appendChild(card([
           e("div",{}, noMatch.map(function(m,i){
-            return e("div",{ style:{ display:"flex", justifyContent:"space-between", padding:"8px 16px", borderTop: i>0?"1px solid #1e244020":"none" } },[
-              e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },[fmtDateDMY(m.tx.date)+" · "+(m.tx.description||"(no description)")]),
-              e("span",{ style:{ color:"var(--muted)", fontFamily:"var(--font-mono)", fontSize:"11px" } },[money(m.tx.amount)])
+            return e("div",{ style:{ display:"flex", justifyContent:"space-between", padding:"8px 16px", borderTop: i>0?"1px solid var(--border)":"none" } },[
+              e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },[fmtDateDMY(m.tx.date)+" · "+(m.tx.description||"(no description)")]),
+              e("span",{ style:{ color:"var(--text-dim)", fontVariantNumeric:"tabular-nums", fontSize:"13px" } },[money(m.tx.amount)])
             ]);
           }))
         ]));
@@ -1990,20 +2128,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var wrap = e("div",{},[]);
     var controls = e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:"10px", marginBottom:"16px", flexWrap:"wrap" } },[
       e("div",{},[
-        e("div",{ style:{ color:"var(--white)", fontSize:"15px", fontWeight:"800" } },["All outstanding payments"]),
-        e("div",{ style:{ color:"var(--muted)", fontSize:"10px", marginTop:"3px" } },[unpaid.length+" unpaid session"+(unpaid.length!==1?"s":"")+" · "+money(sumE(unpaid))+" to collect"])
+        e("div",{ style:{ color:"var(--ink)", fontSize:"18px", fontWeight:"700" } },["All outstanding payments"]),
+        e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginTop:"3px" } },[unpaid.length+" unpaid session"+(unpaid.length!==1?"s":"")+" · "+money(sumE(unpaid))+" to collect"])
       ]),
       e("div",{ style:{ display:"flex", gap:"6px", alignItems:"center" } },[
-        btn("All",UI.outstandingGroup==="all"?"primary":"ghost",function(){ UI.outstandingGroup="all"; render(); },{fontSize:"9px",padding:"5px 12px"}),
-        btn("Fortnight",UI.outstandingGroup==="fortnight"?"primary":"ghost",function(){ UI.outstandingGroup="fortnight"; render(); },{fontSize:"9px",padding:"5px 12px"}),
-        btn("Week",UI.outstandingGroup==="week"?"primary":"ghost",function(){ UI.outstandingGroup="week"; render(); },{fontSize:"9px",padding:"5px 12px"}),
-        btn("× Close","ghost",function(){ UI.outstandingOnly=false; render(); },{fontSize:"9px",padding:"5px 12px"})
+        btn("All",UI.outstandingGroup==="all"?"primary":"ghost",function(){ UI.outstandingGroup="all"; render(); }),
+        btn("Fortnight",UI.outstandingGroup==="fortnight"?"primary":"ghost",function(){ UI.outstandingGroup="fortnight"; render(); }),
+        btn("Week",UI.outstandingGroup==="week"?"primary":"ghost",function(){ UI.outstandingGroup="week"; render(); }),
+        btn("× Close","ghost",function(){ UI.outstandingOnly=false; render(); })
       ])
     ]);
     wrap.appendChild(controls);
 
     if(unpaid.length===0){
-      wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid #00f5c435", borderRadius:"14px", padding:"24px", color:"var(--accent)", textAlign:"center", fontWeight:"800" } },["All payments have been collected."]));
+      wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", borderRadius:"var(--radius)", padding:"24px", color:"var(--accent)", textAlign:"center", fontWeight:"700" } },["All payments have been collected."]));
       return wrap;
     }
 
@@ -2033,7 +2171,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var keys = Object.keys(group.byStudent).sort(function(a,b){ return sumE(group.byStudent[b])-sumE(group.byStudent[a]); });
       var groupSessions = [];
       keys.forEach(function(k){ groupSessions=groupSessions.concat(group.byStudent[k]); });
-      wrap.appendChild(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em", margin:"18px 0 8px" } },[
+      wrap.appendChild(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", margin:"18px 0 8px" } },[
         e("span",{},[(UI.outstandingGroup==="week"?"Week of ":UI.outstandingGroup==="fortnight"?"Fortnight ":"")+group.label]),
         e("span",{ style:{ color:"var(--gold)" } },[money(sumE(groupSessions))+" due"])
       ]));
@@ -2047,7 +2185,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function paymentsTab(){
     var d = derived();
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader("Payments", btn("📥 Reconcile Bank Statement","ghost",function(){ UI.reconcileOpen=true; render(); },{fontSize:"10px",padding:"5px 12px"})));
+    wrap.appendChild(sectionHeader("Invoices and payments", btn("Match bank statement","ghost",function(){ UI.reconcileOpen=true; render(); })));
     var invBiz = e("input",{ type:"text", placeholder:"Your name / business", value:S.invoiceInfo.businessName });
     var invEmail = e("input",{ type:"text", placeholder:"Contact email (optional)", value:S.invoiceInfo.email });
     var invPay = e("textarea",{ placeholder:"Payment details — one per line, e.g.\nAcc Name: ...\nBSB: ...\nAcc: ...", rows:"3" });
@@ -2056,28 +2194,27 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       pair[0].addEventListener("change", function(){ S.invoiceInfo[pair[1]] = pair[0].value; save(); });
     });
     wrap.appendChild(card([
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"10px" } },["Invoice details — shown on generated invoices"]),
-      e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1.6fr", gap:"8px" } },[
+      e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"10px" } },["Invoice details — shown on generated invoices"]),
+      e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-c)", gap:"8px" } },[
         e("div",{ style:{ display:"flex", flexDirection:"column", gap:"8px" } },[ invBiz, invEmail ]),
         invPay
       ])
     ], { padding:"14px 18px", marginBottom:"16px" }));
 
     if(d.outCount>0){
-      wrap.appendChild(e("button",{ onclick:function(){ UI.outstandingOnly=true; render(); }, style:{ width:"100%", background:"linear-gradient(135deg,var(--gold-dim),var(--card))", border:"1px solid #f5c40035", borderRadius:"14px", padding:"14px 20px", marginBottom:"16px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer", textAlign:"left", fontFamily:"var(--font-display)" } },[
+      wrap.appendChild(e("button",{ onclick:function(){ UI.outstandingOnly=true; render(); }, style:{ width:"100%", background:"var(--gold-dim)", border:"1px solid var(--gold-mid)", borderRadius:"var(--radius)", padding:"14px 20px", marginBottom:"16px", display:"flex", justifyContent:"space-between", alignItems:"center", cursor:"pointer", textAlign:"left" } },[
         e("div",{},[
-          e("div",{ style:{ color:"var(--gold)", fontWeight:"800", fontSize:"14px" } },[d.outCount+" student"+(d.outCount!==1?"s":"")+" outstanding this fortnight"]),
-          e("div",{ style:{ color:"var(--text-dim)", fontSize:"11px", marginTop:"3px" } },[money(d.outTotal)+" to collect · Click to view every outstanding payment"])
+          e("div",{ style:{ color:"var(--gold)", fontWeight:"700", fontSize:"16px" } },[d.outCount+" student"+(d.outCount!==1?"s":"")+" outstanding this fortnight"]),
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginTop:"3px" } },[money(d.outTotal)+" to collect. Tap to see every unpaid session."])
         ]),
         e("div",{ style:{ textAlign:"right" } },[
-          e("div",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontSize:"20px", fontWeight:"700" } },[money(d.fortPaidTotal)]),
-          e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px" } },["collected"])
+          e("div",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"20px", fontWeight:"700" } },[money(d.fortPaidTotal)]),
+          e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },["collected"])
         ])
       ]));
     } else if(d.fortSessions>0){
-      wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid #00f5c435", borderRadius:"14px", padding:"12px 20px", marginBottom:"16px", display:"flex", alignItems:"center", gap:"10px" } },[
-        e("span",{ style:{ fontSize:"18px" } },["🎉"]),
-        e("div",{ style:{ color:"var(--accent)", fontWeight:"800" } },["All caught up this fortnight! "+money(d.fortPaidTotal)+" collected."])
+      wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", borderRadius:"var(--radius)", padding:"12px 20px", marginBottom:"16px", display:"flex", alignItems:"center", gap:"10px" } },[
+        e("div",{ style:{ color:"var(--accent)", fontWeight:"700" } },["All caught up this fortnight! "+money(d.fortPaidTotal)+" collected."])
       ]));
     }
 
@@ -2095,24 +2232,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var monthEnd = monthKey+"-"+String(lastDay).padStart(2,"0");
 
     var monthNav = e("div",{ style:{ display:"flex", alignItems:"center", gap:"8px" } },[
-      e("button",{ onclick:function(){ UI.payMonthOffset -= 1; render(); }, style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"5px 12px", fontSize:"13px", cursor:"pointer" } },["‹"]),
-      e("span",{ style:{ color:"var(--white)", fontSize:"13px", fontWeight:"700", minWidth:"90px", textAlign:"center" } },[monthLabel]),
-      e("button",{ onclick:function(){ UI.payMonthOffset += 1; render(); }, style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"5px 12px", fontSize:"13px", cursor:"pointer" } },["›"]),
-      UI.payMonthOffset!==0 ? btn("Today","ghost",function(){ UI.payMonthOffset=0; render(); },{fontSize:"9px",padding:"4px 10px"}) : null
+      e("button",{ onclick:function(){ UI.payMonthOffset -= 1; render(); }, style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"5px 12px", fontSize:"15px", cursor:"pointer" } },["‹"]),
+      e("span",{ style:{ color:"var(--ink)", fontSize:"15px", fontWeight:"700", minWidth:"90px", textAlign:"center" } },[monthLabel]),
+      e("button",{ onclick:function(){ UI.payMonthOffset += 1; render(); }, style:{ background:"var(--card)", border:"1px solid var(--border)", color:"var(--text-dim)", borderRadius:"6px", padding:"5px 12px", fontSize:"15px", cursor:"pointer" } },["›"]),
+      UI.payMonthOffset!==0 ? btn("Today","ghost",function(){ UI.payMonthOffset=0; render(); }) : null
     ]);
     var groupToggle = e("div",{ style:{ display:"flex", gap:"6px" } },[
-      btn("Month", UI.payGroupBy!=="week"?"primary":"ghost", function(){ UI.payGroupBy="month"; render(); }, {fontSize:"9px",padding:"5px 12px"}),
-      btn("Week", UI.payGroupBy==="week"?"primary":"ghost", function(){ UI.payGroupBy="week"; render(); }, {fontSize:"9px",padding:"5px 12px"})
+      btn("Month", UI.payGroupBy!=="week"?"primary":"ghost", function(){ UI.payGroupBy="month"; render(); }),
+      btn("Week", UI.payGroupBy==="week"?"primary":"ghost", function(){ UI.payGroupBy="week"; render(); })
     ]);
     wrap.appendChild(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"16px", flexWrap:"wrap", gap:"10px" } },[
-      e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Browse any month — mark sessions paid, invoice, or remove"]),
-      e("div",{ style:{ display:"flex", alignItems:"center", gap:"14px" } },[ groupToggle, monthNav ])
+      e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Browse any month — mark sessions paid, invoice, or remove"]),
+      e("div",{ style:{ display:"flex", alignItems:"center", gap:"10px 14px", flexWrap:"wrap" } },[ groupToggle, monthNav ])
     ]));
 
     var monthSessions = S.sessions.filter(function(s){ return s.date.slice(0,7)===monthKey; });
 
     if(monthSessions.length===0){
-      wrap.appendChild(e("div",{ style:{ color:"var(--muted)", fontSize:"13px", textAlign:"center", padding:"40px 0" } },["No sessions logged in "+monthLabel+"."]));
+      wrap.appendChild(e("div",{ style:{ color:"var(--text-dim)", fontSize:"15px", textAlign:"center", padding:"40px 0" } },["No sessions logged in "+monthLabel+"."]));
     } else if(UI.payGroupBy==="week"){
       var weekMap = {};
       monthSessions.forEach(function(s){
@@ -2124,7 +2261,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         var wkData = weekMap[wk];
         var wkLabel = fmtWeekRange(fromISO(wkData.start), fromISO(wkData.end));
         var wkStudentKeys = Object.keys(wkData.byStudent).sort(function(a,b){ return sumE(wkData.byStudent[b])-sumE(wkData.byStudent[a]); });
-        wrap.appendChild(e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em", margin:"16px 0 8px" } },["Week of "+wkLabel]));
+        wrap.appendChild(e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", margin:"16px 0 8px" } },["Week of "+wkLabel]));
         wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))", gap:"12px" } }, wkStudentKeys.map(function(k){
           return payCard(k, wkData.byStudent[k], wkData.start, wkData.end, wkLabel);
         })));
@@ -2154,45 +2291,45 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var d = derived();
     var expDelta = d.curExpTotal - d.prvExpTotal;
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader("Expenses"));
+    wrap.appendChild(sectionHeader("Spending"));
 
     var mx = Math.max(d.curExpTotal, d.prvExpTotal, 1);
     wrap.appendChild(card([
-      e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"12px" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Fortnight comparison"]),
+      e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:"10px", marginBottom:"12px" } },[
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Fortnight comparison"]),
         e("div",{ style:{ display:"flex", alignItems:"center", gap:"12px" } },[
           e("div",{ style:{ textAlign:"center" } },[
-            e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.07em" } },[CYCLE_RANGES.prv.label]),
-            e("div",{ style:{ color:"var(--text-dim)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"14px" } },[money(d.prvExpTotal)])
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px"} },[CYCLE_RANGES.prv.label]),
+            e("div",{ style:{ color:"var(--text-dim)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"16px" } },[money(d.prvExpTotal)])
           ]),
           e("div",{ style:{ textAlign:"center" } },[
-            e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textTransform:"uppercase", letterSpacing:"0.07em" } },[CYCLE_RANGES.cur.label]),
-            e("div",{ style:{ color: expDelta>0?"var(--red)":"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"14px" } },[money(d.curExpTotal)])
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px"} },[CYCLE_RANGES.cur.label]),
+            e("div",{ style:{ color: expDelta>0?"var(--red)":"var(--accent)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"16px" } },[money(d.curExpTotal)])
           ]),
-          e("div",{ style:{ background: expDelta>0?"var(--red-dim)":"var(--accent-dim)", border:"1px solid "+(expDelta>0?"#ff4d6d35":"#00f5c435"), borderRadius:"7px", padding:"5px 12px" } },[
-            e("div",{ style:{ color: expDelta>0?"var(--red)":"var(--accent)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"12px" } },[(expDelta>0?"▲ ":"▼ ")+money(Math.abs(expDelta))]),
-            e("div",{ style:{ color:"var(--muted)", fontSize:"9px", textAlign:"center" } },[expDelta>0?"more":"less"])
+          e("div",{ style:{ background: expDelta>0?"var(--red-dim)":"var(--accent-dim)", border:"1px solid "+(expDelta>0?"var(--red-mid)":"var(--accent-mid)"), borderRadius:"7px", padding:"5px 12px" } },[
+            e("div",{ style:{ color: expDelta>0?"var(--red)":"var(--accent)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"14px" } },[(expDelta>0?"▲ ":"▼ ")+money(Math.abs(expDelta))]),
+            e("div",{ style:{ color:"var(--text-dim)", fontSize:"12px", textAlign:"center" } },[expDelta>0?"more":"less"])
           ])
         ])
       ]),
       e("div",{ style:{ display:"flex", alignItems:"center", gap:"10px", marginBottom:"5px" } },[
-        e("span",{ style:{ color:"var(--muted)", fontSize:"9px", width:"82px", textAlign:"right" } },[CYCLE_RANGES.prv.label]),
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"12px", width:"82px", textAlign:"right" } },[CYCLE_RANGES.prv.label]),
         e("div",{ style:{ flex:"1", height:"6px", background:"var(--surface)", borderRadius:"99px", overflow:"hidden" } },[ e("div",{ style:{ width:((d.prvExpTotal/mx)*100)+"%", height:"100%", background:"var(--accent)", borderRadius:"99px" } }) ]),
-        e("span",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontSize:"10px", minWidth:"42px" } },[money(d.prvExpTotal)])
+        e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"13px", minWidth:"42px" } },[money(d.prvExpTotal)])
       ]),
       e("div",{ style:{ display:"flex", alignItems:"center", gap:"10px" } },[
-        e("span",{ style:{ color:"var(--muted)", fontSize:"9px", width:"82px", textAlign:"right" } },[CYCLE_RANGES.cur.label]),
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"12px", width:"82px", textAlign:"right" } },[CYCLE_RANGES.cur.label]),
         e("div",{ style:{ flex:"1", height:"6px", background:"var(--surface)", borderRadius:"99px", overflow:"hidden" } },[ e("div",{ style:{ width:((d.curExpTotal/mx)*100)+"%", height:"100%", background:"var(--accent)", borderRadius:"99px" } }) ]),
-        e("span",{ style:{ color:"var(--accent)", fontFamily:"var(--font-mono)", fontSize:"10px", minWidth:"42px" } },[money(d.curExpTotal)])
+        e("span",{ style:{ color:"var(--ink)", fontVariantNumeric:"tabular-nums", fontSize:"13px", minWidth:"42px" } },[money(d.curExpTotal)])
       ])
     ], { padding:"14px 20px", marginBottom:"16px" }));
 
     wrap.appendChild(e("div",{ style:{ display:"flex", gap:"8px", marginBottom:"16px" } }, Object.keys(CYCLE_RANGES).map(function(id){
       var active = S.expTab===id;
       return e("button",{ onclick:function(){ S.expTab=id; render(); }, style:{
-        background: active?"var(--accent-dim)":"var(--card)", color: active?"var(--accent)":"var(--text-dim)",
-        border:"1px solid "+(active?"#00f5c450":"var(--border)"), borderRadius:"8px", padding:"7px 16px",
-        fontSize:"11px", fontWeight:"700", cursor:"pointer", textTransform:"uppercase", letterSpacing:"0.05em", fontFamily:"var(--font-display)"
+        background: active?"var(--brand-dim)":"var(--card)", color: active?"var(--brand)":"var(--text-dim)",
+        border:"1px solid "+(active?"var(--brand-mid)":"var(--border)"), borderRadius:"8px", padding:"7px 16px",
+        fontSize:"13px", fontWeight:"700", cursor:"pointer"
       } },[CYCLE_RANGES[id].label]);
     })));
 
@@ -2201,7 +2338,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var totalThisTab = currentList.reduce(function(a,x){return a+x.amount;},0);
 
     var catCard = card([
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em", marginBottom:"10px" } },["By category"]),
+      e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700", marginBottom:"10px" } },["By category"]),
       e("div",{ style:{ display:"flex", justifyContent:"center" } },[ donut(byCat, 160, 0.5) ]),
       byCat.length ? legend(byCat) : null
     ], { padding:"18px" });
@@ -2221,8 +2358,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     ]);
     var addCard = card([
       e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"10px" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Add expense"]),
-        btn(UI.showAddExp?"cancel":"+ new", UI.showAddExp?"ghost":"primary", function(){ UI.showAddExp=!UI.showAddExp; render(); }, {fontSize:"10px", padding:"5px 12px"})
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Add expense"]),
+        btn(UI.showAddExp?"cancel":"+ new", UI.showAddExp?"ghost":"primary", function(){ UI.showAddExp=!UI.showAddExp; render(); })
       ]),
       addForm
     ], { padding:"18px" });
@@ -2231,29 +2368,29 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var weekKeys = Object.keys(expByWeek).sort().reverse();
     var txCard = card([
       e("div",{ style:{ padding:"13px 18px", borderBottom:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"center" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Transactions by week"]),
-        e("span",{ style:{ color:"var(--red)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"13px" } },[money(totalThisTab)])
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },["Transactions by week"]),
+        e("span",{ style:{ color:"var(--red)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"15px" } },[money(totalThisTab)])
       ]),
-      weekKeys.length===0 ? e("div",{ style:{ padding:"28px 0", textAlign:"center", color:"var(--muted)", fontSize:"12px" } },["Nothing logged yet."])
+      weekKeys.length===0 ? e("div",{ style:{ padding:"28px 0", textAlign:"center", color:"var(--text-dim)", fontSize:"14px" } },["Nothing logged yet."])
         : e("div",{}, weekKeys.map(function(wk){
             var items = expByWeek[wk];
             var weekTotal = items.reduce(function(a,x){return a+x.amount;},0);
             var rows = [ e("div",{ style:{ padding:"8px 18px", background:"var(--surface)", borderTop:"1px solid var(--border)", display:"flex", justifyContent:"space-between", alignItems:"center" } },[
-              e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontFamily:"var(--font-mono)" } },["w/c "+wk.slice(5)]),
-              e("span",{ style:{ color:"var(--red)", fontFamily:"var(--font-mono)", fontSize:"11px", fontWeight:"700" } },[money(weekTotal)])
+              e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontVariantNumeric:"tabular-nums" } },["Week of "+fmtDM(fromISO(wk))]),
+              e("span",{ style:{ color:"var(--red)", fontVariantNumeric:"tabular-nums", fontSize:"13px", fontWeight:"700" } },[money(weekTotal)])
             ]) ];
             items.forEach(function(item,i){
-              rows.push(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"9px 18px", borderTop:"1px solid #1e244020", background: i%2===0?"transparent":"#0e102033" } },[
-                pill(item.cat, CAT_COLORS[item.cat], CAT_COLORS[item.cat]+"20", CAT_COLORS[item.cat]+"40"),
-                e("span",{ style:{ color:"var(--red)", fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:"11px" } },["-"+money(item.amount)]),
-                e("button",{ onclick:function(){ S.expenses[S.expTab] = S.expenses[S.expTab].filter(function(x){return x.id!==item.id;}); render(); }, style:{ background:"none", border:"none", color:"var(--muted)", cursor:"pointer", fontSize:"12px", opacity:"0.6" } },["✕"])
+              rows.push(e("div",{ style:{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"9px 18px", borderTop:"1px solid var(--border)", background: i%2===0?"transparent":"var(--surface)" } },[
+                pill(item.cat, deep(CAT_COLORS[item.cat]), CAT_COLORS[item.cat]+"20", CAT_COLORS[item.cat]+"40"),
+                e("span",{ style:{ color:"var(--red)", fontVariantNumeric:"tabular-nums", fontWeight:"700", fontSize:"13px" } },["-"+money(item.amount)]),
+                e("button",{ onclick:function(){ S.expenses[S.expTab] = S.expenses[S.expTab].filter(function(x){return x.id!==item.id;}); render(); }, style:{ background:"none", border:"none", color:"var(--text-dim)", cursor:"pointer", fontSize:"14px", opacity:"0.6" } },["✕"])
               ]));
             });
             return e("div",{},rows);
           }))
     ], { overflow:"hidden", alignSelf:"start" });
 
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1.5fr", gap:"18px" } },[
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"var(--cols-c)", gap:"18px" } },[
       e("div",{ style:{ display:"flex", flexDirection:"column", gap:"14px" } },[ catCard, addCard ]),
       txCard
     ]));
@@ -2262,7 +2399,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   // ── SHIFT WORK ───────────────────────────────────────────────
   // Casual, Hospitality Industry (General) Award 2020, Level 2. All percentages apply to the base rate.
-  var WORK_COLOR = "#ff9f43";
+  var WORK_COLOR = "var(--brand)";
   var WORK_PCT = { weekday:1.25, saturday:1.5, sunday:1.75, holiday:2.5 };
   var WORK_LABEL = { weekday:"Mon–Fri", saturday:"Saturday", sunday:"Sunday", holiday:"Public holiday" };
   // Mon–Fri extras, paid per hour or part of an hour (rates from 1 July 2026)
@@ -2372,29 +2509,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     };
   }
 
-  function workChip(p){
-    return e("div",{ style:{ display:"flex", alignItems:"center", gap:"6px", background:"var(--card)", border:"1px solid var(--border)", borderRadius:"8px", padding:"5px 11px" } },[
-      dot(WORK_COLOR,5),
-      e("span",{ style:{ color:"var(--text)", fontSize:"11px", fontWeight:"700" } },[S.work.name]),
-      e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontFamily:"var(--font-mono)" } },[p.done ? money2(p.total) : "until "+p.times.end+" · "+money2(p.total)])
-    ]);
-  }
   function workDayTile(p){
-    return e("div",{ style:{ background:WORK_COLOR+(p.done?"28":"10"), border:"1px "+(p.done?"solid ":"dashed ")+WORK_COLOR+"50", borderRadius:"6px", padding:"4px 6px" } },[
-      e("div",{ style:{ color:WORK_COLOR, fontSize:"9px", fontWeight:"700" } },[S.work.name]),
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"8px", fontFamily:"var(--font-mono)", marginTop:"1px" } },[hoursText(p.paidMins)+" · "+money2(p.total)])
+    return e("div",{ class:"tile", style:{ borderLeftColor:WORK_COLOR, opacity:p.done?"1":"0.7" } },[
+      e("strong",{},[S.work.name]), e("span",{},[p.times.start+"–"+p.times.end]), e("span",{},[hoursText(p.paidMins)+" · "+money2(p.total)])
     ]);
   }
-  function workStats(f){
-    var n = f.next;
-    return e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"12px" } },[
-      statCard("Earned this fortnight", money2(f.earned), f.done.length+" of "+f.items.length+" shifts done", WORK_COLOR, true),
-      statCard("Fortnight total if all run", money2(f.expected), "before tax", "var(--gold)"),
-      statCard("Paid hours", hoursText(f.doneMins), hoursText(f.allMins)+" rostered", "var(--blue)"),
-      statCard("Next shift", n ? DAY_ABBR[(fromISO(n.shift.date).getDay()+6)%7]+" "+fmtDM(fromISO(n.shift.date)) : "None", n ? n.times.start+"–"+n.times.end+" · "+money2(n.total) : "nothing rostered", "var(--accent)")
-    ]);
-  }
-
   // Shifts arrive in the link after "#shifts=", which browsers never send to the server.
   // Payload (base64url JSON): { name, base, baseFrom, cycleStart, from, to, shifts:[[id, title, date, start, end], …] },
   // where shifts is the complete list for from..to. Rate and pay cycle only seed the settings the first time.
@@ -2434,18 +2553,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
 
   function workField(label, input){
-    return e("div",{},[ e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginBottom:"4px" } },[label]), input ]);
+    return e("div",{},[ e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", marginBottom:"4px" } },[label]), input ]);
   }
-  function timeInput(value){ return e("input",{ type:"time", value:value, style:{ colorScheme:"dark", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"8px", padding:"8px 12px", color:"var(--white)", fontSize:"12px", width:"100%" } }); }
+  function timeInput(value){ return e("input",{ type:"time", value:value }); }
 
   function workEditor(s){
     var w = workedTimes(s);
     var start = timeInput(w.start), end = timeInput(w.end);
     var brk = e("input",{ type:"number", min:"0", value:w.brk });
     var hol = e("input",{ type:"checkbox" }); hol.checked = dayType(s.date, s.holiday)==="holiday";
-    return e("div",{ style:{ background:"var(--surface)", padding:"14px 18px", display:"flex", flexWrap:"wrap", gap:"12px", alignItems:"flex-end" } },[
+    return e("div",{ class:"form-row shift-edit" },[
       workField("Clocked in", start), workField("Clocked out", end), workField("Unpaid break (min)", brk),
-      e("label",{ style:{ color:"var(--text-dim)", fontSize:"11px", display:"flex", gap:"6px", alignItems:"center", paddingBottom:"9px" } },[hol,"Public holiday"]),
+      e("label",{ class:"check" },[hol,"Public holiday"]),
       btn("Save","primary",function(){
         if(!start.value || !end.value) return;
         s.actualStart = start.value; s.actualEnd = end.value;
@@ -2453,15 +2572,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         var auto = dayType(s.date)==="holiday";
         if(hol.checked!==auto) s.holiday = hol.checked; else delete s.holiday;
         UI.workEdit = null; render();
-      },{fontSize:"10px"}),
+      }),
       s.fromCalendar ? btn("Reset to roster","ghost",function(){
         delete s.actualStart; delete s.actualEnd; delete s.breakMins; delete s.holiday; UI.workEdit = null; render();
-      },{fontSize:"10px"}) : null,
+      }) : null,
       btn(s.fromCalendar?"Didn't work it":"Delete","danger",function(){
         if(s.fromCalendar) s.notWorked = true;
         else S.work.shifts = S.work.shifts.filter(function(x){ return x!==s; });
         UI.workEdit = null; render();
-      },{fontSize:"10px"})
+      })
     ]);
   }
 
@@ -2470,67 +2589,65 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var detail = p.lines.map(function(l){ return hoursText(l.mins)+" × "+money2(l.rate)+" "+l.label; });
     if(p.extras) detail.push("evening/night "+money2(p.extras));
     if(p.laundry) detail.push("laundry "+money2(p.laundry));
-    return e("div",{ style:{ borderTop:"1px solid var(--border)" } },[
-      e("div",{ class:"row-hover", onclick:function(){ UI.workEdit = UI.workEdit===s.id ? null : s.id; render(); }, style:{ display:"flex", alignItems:"center", gap:"12px", padding:"11px 18px", opacity:p.done?"1":"0.65" } },[
-        dot(p.done?WORK_COLOR:"#3a4060"),
-        e("div",{ style:{ flex:"1" } },[
-          e("div",{ style:{ color:"var(--text)", fontSize:"12px", fontWeight:"700", display:"flex", gap:"8px", alignItems:"center" } },[
-            fmtDateWithDay(s.date)+" · "+p.times.start+"–"+p.times.end,
-            holiday ? pill(VIC_HOLIDAYS[s.date]||"Public holiday","var(--gold)","var(--gold-dim)","#f5c40030") : null,
-            p.done ? pill("worked",WORK_COLOR,WORK_COLOR+"18",WORK_COLOR+"40") : p.active ? pill("on shift","var(--accent)","var(--accent-dim)","#00f5c430") : pill("upcoming","var(--text-dim)","transparent","var(--border)"),
-            s.actualStart ? pill("edited","var(--blue)","#4d9fff12","#4d9fff30") : null
+    var d = fromISO(s.date);
+    return e("div",{ class:"shift" },[
+      e("button",{ class:"shift-row", "aria-expanded":String(UI.workEdit===s.id), onclick:function(){ UI.workEdit = UI.workEdit===s.id ? null : s.id; render(); } },[
+        e("span",{ class:"shift-date" },[ e("span",{},[DAY_ABBR[(d.getDay()+6)%7]]), e("strong",{},[String(d.getDate())]) ]),
+        e("span",{ class:"shift-main" },[
+          e("strong",{},[p.times.start+" – "+p.times.end]),
+          e("span",{ class:"shift-tags" },[
+            p.done ? pill("Worked","var(--accent)","var(--accent-dim)") : p.active ? pill("On shift","var(--brand)","var(--brand-dim)") : pill("Upcoming","var(--text-dim)","var(--surface)"),
+            holiday ? pill(VIC_HOLIDAYS[s.date]||"Public holiday","var(--gold)","var(--gold-dim)") : null,
+            s.actualStart ? pill("Edited","var(--blue)","var(--blue-dim)") : null
           ]),
-          e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginTop:"3px" } },[detail.join("  +  ")+(p.times.brk?"  ·  "+p.times.brk+" min break unpaid":"")])
+          e("span",{ class:"shift-detail" },[detail.join(" + ")+(p.times.brk?", "+p.times.brk+" min unpaid break":"")])
         ]),
-        e("span",{ style:{ color:p.done?WORK_COLOR:"var(--text-dim)", fontFamily:"var(--font-mono)", fontSize:"13px", fontWeight:"700" } },[money2(p.total)])
+        e("strong",{ class:"shift-pay" },[money2(p.total)])
       ]),
       UI.workEdit===s.id ? workEditor(s) : null
     ]);
   }
 
-  function workLabel(text, color){
-    return e("div",{ style:{ color:color||"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em" } },[text]);
-  }
-  function workBig(text, color, size){
-    return e("div",{ style:{ color:color, fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:size||"28px", marginTop:"8px" } },[text]);
-  }
-  function workNote(text){ return e("div",{ style:{ color:"var(--text-dim)", fontSize:"11px", marginTop:"6px" } },[text]); }
-
   function workShiftCard(p){
-    if(!p) return card([ workLabel("Next shift"), workBig("No upcoming shifts","var(--text)","20px"), workNote("New shifts appear once they're loaded") ],{ padding:"20px" });
-    var d = fromISO(p.shift.date);
-    return card([
-      workLabel(p.active?"On shift now":"Next shift", p.active?"var(--accent)":null),
-      workBig(p.shift.date===TODAY?"Today":fmtDayDM(d),"var(--white)","24px"),
-      e("div",{ style:{ color:"var(--text)", fontFamily:"var(--font-mono)", fontSize:"14px", marginTop:"6px" } },[p.times.start+" – "+p.times.end]),
-      workNote(hoursText(p.paidMins)+" payable · "+money2(p.total)),
-      p.active ? workNote("Added to your total when the shift ends") : null
-    ],{ padding:"20px", borderColor:p.active?"var(--accent)":"var(--border)" });
+    if(!p) return e("section",{ class:"panel" },[ e("h3",{},["Next shift"]), e("div",{ class:"panel-title" },["No upcoming shifts"]), e("p",{},["New shifts show up here once they're loaded."]) ]);
+    return e("section",{ class:"panel"+(p.active?" is-active":"") },[
+      e("h3",{},[p.active?"On shift now":"Next shift"]),
+      e("div",{ class:"panel-title" },[p.shift.date===TODAY?"Today":fmtFullDay(fromISO(p.shift.date))]),
+      e("div",{ class:"shift-time" },[p.times.start+" – "+p.times.end]),
+      e("p",{},[hoursText(p.paidMins)+" payable, "+money2(p.total)]),
+      p.active ? e("p",{},["Added to your total when the shift ends."]) : null,
+      UI.tab==="home" ? btn("View timesheet","ghost",function(){ UI.workOffset=0; goTo("work"); }) : null
+    ]);
   }
   function workCycleCard(f){
-    var share = f.expected ? f.earned/f.expected*100 : 0;
-    return card([
-      e("div",{ style:{ display:"flex", justifyContent:"space-between" } },[ workLabel("This pay cycle"), e("span",{ style:{ color:"var(--white)", fontSize:"13px", fontWeight:"700" } },[f.label]) ]),
-      e("div",{ style:{ display:"flex", gap:"40px", flexWrap:"wrap" } },[
-        e("div",{},[ workBig(money2(f.earned),WORK_COLOR), workNote("Earnings (before tax)") ]),
-        e("div",{},[ workBig(hoursText(f.doneMins),"var(--blue)"), workNote("Payable hours") ]),
-        e("div",{},[ workBig(f.done.length+"/"+f.items.length,"var(--white)"), workNote("Shifts worked") ])
+    return e("section",{ class:"panel cycle" },[
+      e("h3",{},["This pay cycle"]),
+      e("div",{ class:"cycle-dates" },[f.label]),
+      e("div",{ class:"cycle-nums" },[
+        e("div",{},[ e("strong",{},[money2(f.earned)]), e("span",{},["Earned before tax"]) ]),
+        e("div",{},[ e("strong",{},[hoursText(f.doneMins)]), e("span",{},["Payable hours"]) ]),
+        e("div",{},[ e("strong",{},[f.done.length+" of "+f.items.length]), e("span",{},["Shifts worked"]) ])
       ]),
-      e("div",{ style:{ height:"5px", background:"var(--surface)", borderRadius:"99px", overflow:"hidden", marginTop:"14px" } },[ e("div",{ style:{ width:share+"%", height:"100%", background:WORK_COLOR } }) ]),
-      workNote(money2(f.expected)+" if every shift runs · hours close "+fmtDayDM(fromISO(f.to))+" · payday about "+fmtDayDM(f.payday))
-    ],{ padding:"20px" });
+      e("div",{ class:"bar" },[ e("div",{ style:{ width:(f.expected ? f.earned/f.expected*100 : 0)+"%" } }) ]),
+      e("div",{ class:"cycle-foot" },[
+        e("span",{},[money2(f.expected)+" if every shift runs"]),
+        e("span",{},["Payday about "+fmtDayDM(f.payday)])
+      ])
+    ]);
+  }
+  function workSummary(f){
+    return e("div",{ class:"work-summary" },[
+      workCycleCard(f), workShiftCard(f.next)
+    ]);
   }
 
   function workPeriodTile(title, offset){
-    var f = workFortnight(offset), on = UI.workOffset===offset, finished = f.to<TODAY;
-    return e("button",{ class:"hover-card", "aria-pressed":String(on), onclick:function(){ UI.workOffset=offset; UI.workEdit=null; render(); }, style:{
-      background:on?"var(--card-hi)":"var(--card)", border:"1px solid "+(on?WORK_COLOR:"var(--border)"), borderRadius:"14px", padding:"16px 18px", textAlign:"left", cursor:"pointer", fontFamily:"var(--font-display)"
-    } },[
-      workLabel(title, on?WORK_COLOR:null),
-      workBig(money2(f.expected),"var(--white)","20px"),
-      e("div",{ style:{ color:"var(--text)", fontSize:"12px", fontWeight:"700", marginTop:"8px" } },[f.label]),
-      workNote(hoursText(f.allMins)+" · "+f.items.length+" shift"+(f.items.length===1?"":"s")),
-      workNote(f.items.length ? (finished?"Payday about ":"Expected, payday about ")+fmtDayDM(f.payday) : "No shifts")
+    var f = workFortnight(offset), on = UI.workOffset===offset;
+    return e("button",{ class:"period"+(on?" active":""), "aria-pressed":String(on), onclick:function(){ UI.workOffset=offset; UI.workEdit=null; render(); } },[
+      e("span",{ class:"period-name" },[title]),
+      e("strong",{},[money2(f.expected)]),
+      e("span",{ class:"period-dates" },[f.label]),
+      e("span",{ class:"period-more" },[f.items.length ? hoursText(f.allMins)+", payday about "+fmtDayDM(f.payday) : "No shifts"])
     ]);
   }
 
@@ -2541,81 +2658,80 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return Object.keys(weeks).sort().map(function(wk){
       var list = weeks[wk], mon = fromISO(wk);
       return e("div",{},[
-        e("div",{ style:{ display:"flex", justifyContent:"space-between", background:"var(--surface)", borderTop:"1px solid var(--border)", padding:"8px 18px", color:"var(--text-dim)", fontSize:"11px" } },[
+        e("div",{ style:{ display:"flex", justifyContent:"space-between", background:"var(--surface)", borderTop:"1px solid var(--border)", padding:"8px 18px", color:"var(--text-dim)", fontSize:"13px" } },[
           e("span",{},["Week of "+fmtRange(mon,addDays(mon,6))]),
-          e("span",{ style:{ fontFamily:"var(--font-mono)" } },[hoursText(list.reduce(function(a,p){ return a+p.paidMins; },0))+" · "+money2(list.reduce(function(a,p){ return a+p.total; },0))])
+          e("span",{ style:{ fontVariantNumeric:"tabular-nums" } },[hoursText(list.reduce(function(a,p){ return a+p.paidMins; },0))+" · "+money2(list.reduce(function(a,p){ return a+p.total; },0))])
         ])
       ].concat(list.map(workRow)));
     });
   }
 
   function workTab(){
-    if(!S.work.name) return e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", padding:"40px 0", textAlign:"center" } },[UI.workNotice||"No shifts loaded yet."]);
+    if(!S.work.name) return e("div",{ style:{ color:"var(--text-dim)", fontSize:"15px", padding:"40px 0", textAlign:"center" } },[UI.workNotice||"No shifts loaded yet."]);
     var f = workFortnight(UI.workOffset), cur = workFortnight(0);
     var wrap = e("div",{},[]);
-    wrap.appendChild(sectionHeader(S.work.name));
-    if(UI.workNotice) wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", borderRadius:"10px", padding:"10px 14px", marginBottom:"12px", color:"var(--text)", fontSize:"12px" } },[UI.workNotice]));
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 2fr", gap:"14px" } },[ workShiftCard(cur.next), workCycleCard(cur) ]));
+    if(UI.workNotice) wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", borderRadius:"10px", padding:"10px 14px", marginBottom:"12px", color:"var(--ink)", fontSize:"14px" } },[UI.workNotice]));
+    wrap.appendChild(workSummary(cur));
 
     wrap.appendChild(sectionHeader("Pay by fortnight"));
-    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"12px" } },[
+    wrap.appendChild(e("div",{ class:"periods" },[
       workPeriodTile("Last fortnight",-1), workPeriodTile("This fortnight",0), workPeriodTile("Next fortnight",1)
     ]));
 
     function step(n){ return function(){ UI.workOffset+=n; UI.workEdit=null; render(); }; }
-    wrap.appendChild(sectionHeader("Timesheet", e("div",{ style:{ display:"flex", gap:"6px", alignItems:"center" } },[
-      btn("‹","ghost",step(-1),{fontSize:"14px",padding:"3px 12px"}),
-      e("span",{ style:{ color:"var(--white)", fontSize:"12px", fontWeight:"700", minWidth:"110px", textAlign:"center" } },[f.label]),
-      btn("›","ghost",step(1),{fontSize:"14px",padding:"3px 12px"}),
-      btn(UI.workAdd?"cancel":"+ add shift", UI.workAdd?"ghost":"primary", function(){ UI.workAdd=!UI.workAdd; render(); },{fontSize:"10px",padding:"5px 12px"})
-    ])));
-    if(f.overtime) wrap.appendChild(e("div",{ style:{ color:"var(--gold)", fontSize:"11px", marginBottom:"12px" } },["A week here is over 38 paid hours, or a shift is over 12. Overtime rates may apply and aren't included."]));
+    wrap.appendChild(sectionHeader("Timesheet", btn(UI.workAdd?"Cancel":"Add shift", UI.workAdd?"ghost":"primary", function(){ UI.workAdd=!UI.workAdd; render(); })));
+    wrap.appendChild(e("div",{ class:"stepper" },[
+      e("button",{ class:"btn btn-ghost", "aria-label":"Earlier fortnight", onclick:step(-1) },["‹"]),
+      e("strong",{},[f.label]),
+      e("button",{ class:"btn btn-ghost", "aria-label":"Later fortnight", onclick:step(1) },["›"])
+    ]));
+    if(f.overtime) wrap.appendChild(e("div",{ style:{ color:"var(--gold)", fontSize:"13px", marginBottom:"12px" } },["A week here is over 38 paid hours, or a shift is over 12. Overtime rates may apply and aren't included."]));
 
     if(UI.workAdd){
-      var date = e("input",{ type:"date", value:TODAY, style:{ colorScheme:"dark" } }), start = timeInput("09:30"), end = timeInput("17:30");
-      wrap.appendChild(card([ e("div",{ style:{ display:"flex", gap:"12px", alignItems:"flex-end", flexWrap:"wrap" } },[
+      var date = e("input",{ type:"date", value:TODAY }), start = timeInput("09:30"), end = timeInput("17:30");
+      wrap.appendChild(card([ e("div",{ class:"form-row" },[
         workField("Date",date), workField("Start",start), workField("Finish",end),
         btn("Add","primary",function(){
           if(!date.value || !start.value || !end.value) return;
           S.work.shifts.push({ id:"manual-"+Date.now(), title:S.work.name, date:date.value, start:start.value, end:end.value });
           UI.workAdd = false; render();
-        },{fontSize:"10px"})
+        })
       ]) ],{ padding:"14px 18px", marginBottom:"14px" }));
     }
 
     var skipped = S.work.shifts.filter(function(s){ return s.notWorked && s.date>=f.from && s.date<=f.to; });
     wrap.appendChild(card([
       e("div",{ style:{ padding:"14px 18px 10px", display:"flex", justifyContent:"space-between" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },[f.done.length+" of "+f.items.length+" worked"]),
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px" } },["Click a shift to enter your real clock-in times"])
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px", fontWeight:"700"} },[f.done.length+" of "+f.items.length+" worked"]),
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"13px" } },["Tap a shift to enter your real times"])
       ]),
-      f.items.length ? e("div",{},workWeeks(f.items)) : e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"12px", textAlign:"center" } },["No shifts in this fortnight"]),
+      f.items.length ? e("div",{},workWeeks(f.items)) : e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"14px", textAlign:"center" } },["No shifts in this fortnight"]),
       e("div",{},skipped.map(function(s){
-        return e("div",{ style:{ borderTop:"1px solid var(--border)", padding:"9px 18px", display:"flex", justifyContent:"space-between", alignItems:"center", color:"var(--text-dim)", fontSize:"11px" } },[
-          fmtDateWithDay(s.date)+" · not worked", btn("Undo","ghost",function(){ delete s.notWorked; render(); },{fontSize:"9px",padding:"4px 10px"})
+        return e("div",{ style:{ borderTop:"1px solid var(--border)", padding:"9px 18px", display:"flex", justifyContent:"space-between", alignItems:"center", color:"var(--text-dim)", fontSize:"13px" } },[
+          fmtDateWithDay(s.date)+" · not worked", btn("Undo","ghost",function(){ delete s.notWorked; render(); })
         ]);
       }))
     ]));
 
     var brk = e("input",{ type:"number", min:"0", value:S.work.breakMins, onchange:function(){ S.work.breakMins = Math.max(0, parseInt(this.value,10)||0); render(); } });
-    var cycle = e("input",{ type:"date", value:S.work.cycleStart, style:{ colorScheme:"dark" }, onchange:function(){ if(this.value){ S.work.cycleStart = this.value; render(); } } });
+    var cycle = e("input",{ type:"date", value:S.work.cycleStart, onchange:function(){ if(this.value){ S.work.cycleStart = this.value; render(); } } });
     var lag = e("input",{ type:"number", min:"0", max:"13", value:workPaydayLag(), onchange:function(){ S.work.paydayLag = Math.max(0, Math.min(13, parseInt(this.value,10)||0)); render(); } });
-    var base = e("input",{ type:"number", step:"0.01", value:baseRateOn(TODAY) }), from = e("input",{ type:"date", value:TODAY, style:{ colorScheme:"dark" } });
+    var base = e("input",{ type:"number", step:"0.01", value:baseRateOn(TODAY) }), from = e("input",{ type:"date", value:TODAY });
     wrap.appendChild(sectionHeader("Pay settings"));
     wrap.appendChild(card([
-      e("div",{ style:{ display:"flex", gap:"14px", alignItems:"flex-end", flexWrap:"wrap" } },[
-        workField("Unpaid break on shifts over 6h (min)", brk),
-        workField("A pay fortnight starts on", cycle),
-        workField("Payday, days after it ends", lag),
+      e("div",{ class:"form-row" },[
+        workField("Unpaid break (min)", brk),
+        workField("Fortnight starts on", cycle),
+        workField("Days from end to payday", lag),
         workField("New base rate ($/h)", base), workField("Applies from", from),
         btn("Save rate","ghost",function(){
           var value = parseFloat(base.value);
           if(!(value>0) || !from.value) return;
           S.work.rates = S.work.rates.filter(function(r){ return r.from!==from.value; }).concat([{ from:from.value, base:value }]);
           render();
-        },{fontSize:"10px"})
+        })
       ]),
-      e("div",{ style:{ color:"var(--text-dim)", fontSize:"11px", lineHeight:"1.6", marginTop:"14px" } },[
+      e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", lineHeight:"1.6", marginTop:"14px" } },[
         "Base "+money2(baseRateOn(TODAY))+"/h: "+Object.keys(WORK_PCT).map(function(k){ return WORK_LABEL[k]+" "+money2(Math.round(baseRateOn(TODAY)*WORK_PCT[k]*100)/100); }).join(" · ")+". Before tax; super is on top. Shifts are saved in this browser only."
       ])
     ],{ padding:"18px" }));
@@ -2641,3 +2757,5 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   render();
 })();
 </script>
+</body>
+</html>
