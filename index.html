@@ -134,6 +134,10 @@
   .form-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; align-items:end; }
   .form-row .btn{ min-height:42px; }
   .shift-edit{ background:var(--surface); padding:16px 18px; }
+  .sync-text,.sync-error{ font-size:14px; color:var(--text-dim); }
+  .sync-error{ color:var(--red); margin-top:8px; }
+  .sync-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .sync-row input{ flex:1 1 260px; width:auto !important; }
   .check{ display:flex; align-items:center; gap:8px; min-height:42px; font-size:14px; }
 
   @media (max-width:1180px){ :root{ --cols-5:repeat(3,minmax(0,1fr)); --cols-4:repeat(2,minmax(0,1fr)); --cols-form:repeat(2,minmax(0,1fr)); } }
@@ -671,8 +675,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       invoiceCounters: {},
       invoiceAssignments: {},
       // Shift job. This page is public, so the employer, pay rate and shifts are never hard-coded:
-      // they arrive through a private "#shifts=" link and stay in this browser.
-      work: { name:"", shifts:[], rates:[], cycleStart:"2024-01-01", breakMins:30, paydayLag:3 }
+      // they arrive through a private link or the calendar sync and stay in this browser.
+      work: { name:"", shifts:[], rates:[], cycleStart:"2024-01-01", breakMins:30, paydayLag:3, syncUrl:"", syncedAt:0 }
     };
   }
   var S = defaultState();
@@ -704,7 +708,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
 
   // transient UI-only state (not persisted)
-  var UI = { tab:"home", moreOpen:false, selectedStudent:null, expandedSrc:null, showAddExp:false, newExpCat:EXP_CATS[0], showAddStudent:false, logHours:1, invoiceFor:null, calMonthOffset:0, payMonthOffset:0, payGroupBy:"month", fortnightOffset:0, workOffset:0, workEdit:null, workAdd:false, workNotice:null, outstandingOnly:false, outstandingGroup:"all", reconcileOpen:false, reconcileTransactions:null, reconcileConfirmed:[], reconcileError:null, reconcileFileName:null };
+  var UI = { tab:"home", moreOpen:false, selectedStudent:null, expandedSrc:null, showAddExp:false, newExpCat:EXP_CATS[0], showAddStudent:false, logHours:1, invoiceFor:null, calMonthOffset:0, payMonthOffset:0, payGroupBy:"month", fortnightOffset:0, workOffset:0, workEdit:null, workAdd:false, workNotice:null, syncError:null, syncing:false, outstandingOnly:false, outstandingGroup:"all", reconcileOpen:false, reconcileTransactions:null, reconcileConfirmed:[], reconcileError:null, reconcileFileName:null };
 
   // ── DERIVED HELPERS ───────────────────────────────────────────────────────
   function toKey(name){ return name.toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_]/g,""); }
@@ -2514,42 +2518,126 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       e("strong",{},[S.work.name]), e("span",{},[p.times.start+"–"+p.times.end]), e("span",{},[hoursText(p.paidMins)+" · "+money2(p.total)])
     ]);
   }
-  // Shifts arrive in the link after "#shifts=", which browsers never send to the server.
-  // Payload (base64url JSON): { name, base, baseFrom, cycleStart, from, to, shifts:[[id, title, date, start, end], …] },
-  // where shifts is the complete list for from..to. Rate and pay cycle only seed the settings the first time.
-  function importShiftsFromLink(){
-    var match = /^#shifts=([\w-]+)$/.exec(location.hash);
+  // Private links carry their data after "#", which browsers never send to the server (base64url JSON):
+  //   #shifts=  { …job, from, to, shifts }   a one-off roster
+  //   #connect= { …job, url }                the calendar script to sync from
+  // where job is { name, base, baseFrom, cycleStart }. Rate and pay cycle only seed the settings the first time.
+  var IS_DATE = /^\d{4}-\d\d-\d\d$/, IS_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+  var IS_SYNC_URL = /^https:\/\/script\.google\.com\/(?:a\/)?macros\/(?:[\w.-]+\/)?s\/[\w-]+\/exec$/;
+
+  // roster: { from, to, shifts:[[id, title, date, start, end], …] }, complete for from..to
+  function checkRoster(roster){
+    var valid = roster && IS_DATE.test(roster.from) && IS_DATE.test(roster.to) && Array.isArray(roster.shifts) && roster.shifts.every(function(r){
+      return typeof r[0]==="string" && typeof r[1]==="string" && IS_DATE.test(r[2]) && IS_TIME.test(r[3]) && IS_TIME.test(r[4]);
+    });
+    if(!valid) throw new Error("bad shift data");
+  }
+  function applyRoster(roster){
+    var incoming = {};
+    roster.shifts.forEach(function(r){ incoming[r[0]] = true; });
+    // Drop calendar shifts that were cancelled, but never one with corrections on it
+    S.work.shifts = S.work.shifts.filter(function(s){
+      var edited = s.actualStart || s.breakMins!=null || s.holiday!=null || s.notWorked;
+      return !s.fromCalendar || incoming[s.id] || edited || s.date<roster.from || s.date>roster.to;
+    });
+    roster.shifts.forEach(function(r){
+      var s = S.work.shifts.find(function(x){ return x.id===r[0]; });
+      if(!s){ s = { id:r[0], fromCalendar:true }; S.work.shifts.push(s); }
+      s.title = r[1]; s.date = r[2]; s.start = r[3]; s.end = r[4];
+    });
+  }
+
+  function encodeLink(data){
+    var bytes = new TextEncoder().encode(JSON.stringify(data));
+    return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function decodeLink(text){
+    var bytes = Uint8Array.from(atob(text.replace(/-/g,"+").replace(/_/g,"/")), function(c){ return c.charCodeAt(0); });
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function openPrivateLink(){
+    var match = /^#(shifts|connect)=([\w-]+)$/.exec(location.hash);
     if(!match) return false;
     history.replaceState(null, "", location.pathname+location.search);
     UI.tab = "work"; UI.workOffset = 0; UI.workEdit = null;
     try{
-      var bytes = Uint8Array.from(atob(match[1].replace(/-/g,"+").replace(/_/g,"/")), function(c){ return c.charCodeAt(0); });
-      var data = JSON.parse(new TextDecoder().decode(bytes));
-      var isDate = /^\d{4}-\d\d-\d\d$/, isTime = /^([01]\d|2[0-3]):[0-5]\d$/;
-      var valid = typeof data.name==="string" && data.name && data.base>0 && isDate.test(data.baseFrom) && isDate.test(data.cycleStart) && isDate.test(data.from) && isDate.test(data.to) && data.shifts.every(function(r){
-        return typeof r[0]==="string" && typeof r[1]==="string" && isDate.test(r[2]) && isTime.test(r[3]) && isTime.test(r[4]);
-      });
-      if(!valid) throw new Error("bad shift data");
-      if(!S.work.name){ S.work.cycleStart = data.cycleStart; }
-      if(!S.work.rates.length){ S.work.rates = [{ from:data.baseFrom, base:Number(data.base) }]; }
+      var data = decodeLink(match[2]);
+      if(!(typeof data.name==="string" && data.name && data.base>0 && IS_DATE.test(data.baseFrom) && IS_DATE.test(data.cycleStart))) throw new Error("bad job data");
+      if(match[1]==="connect"){ if(!IS_SYNC_URL.test(data.url)) throw new Error("bad sync address"); }
+      else checkRoster(data);
+      if(!S.work.name) S.work.cycleStart = data.cycleStart;
+      if(!S.work.rates.length) S.work.rates = [{ from:data.baseFrom, base:Number(data.base) }];
       S.work.name = data.name;
-      var incoming = {};
-      data.shifts.forEach(function(r){ incoming[r[0]] = true; });
-      // Drop calendar shifts that were cancelled, but never one with corrections on it
-      S.work.shifts = S.work.shifts.filter(function(s){
-        var edited = s.actualStart || s.breakMins!=null || s.holiday!=null || s.notWorked;
-        return !s.fromCalendar || incoming[s.id] || edited || s.date<data.from || s.date>data.to;
-      });
-      data.shifts.forEach(function(r){
-        var s = S.work.shifts.find(function(x){ return x.id===r[0]; });
-        if(!s){ s = { id:r[0], fromCalendar:true }; S.work.shifts.push(s); }
-        s.title = r[1]; s.date = r[2]; s.start = r[3]; s.end = r[4];
-      });
-      UI.workNotice = data.shifts.length+" shifts loaded from your calendar, "+fmtDateDMY(data.from)+" to "+fmtDateDMY(data.to)+".";
+      if(match[1]==="connect"){
+        S.work.syncUrl = data.url; S.work.syncedAt = 0;
+        UI.workNotice = "Google Calendar is connected on this device.";
+        syncCalendar();
+      } else {
+        applyRoster(data);
+        UI.workNotice = data.shifts.length+" shifts loaded from your calendar, "+fmtDateDMY(data.from)+" to "+fmtDateDMY(data.to)+".";
+      }
     }catch(err){
-      UI.workNotice = "That shift link didn't work, so nothing was changed. Copy the whole link and try again.";
+      UI.workNotice = "That link didn't work, so nothing was changed. Copy the whole link and try again.";
     }
     return true;
+  }
+
+  function isTyping(){
+    var active = document.activeElement;
+    return !!active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName);
+  }
+  // Reads the roster from the calendar script. A failed or odd answer changes nothing.
+  function syncCalendar(){
+    if(!S.work.syncUrl || UI.syncing) return;
+    var url = S.work.syncUrl, before = JSON.stringify(S.work.shifts), hadError = UI.syncError;
+    var stop = new AbortController(), timer = setTimeout(function(){ stop.abort(); }, 30000);
+    UI.syncing = true;
+    fetch(url, { credentials:"omit", cache:"no-store", signal:stop.signal }).then(function(res){
+      if(!res.ok) throw new Error("status "+res.status);
+      return res.json();
+    }).then(function(roster){
+      checkRoster(roster);
+      if(S.work.syncUrl!==url) return;
+      applyRoster(roster);
+      S.work.syncedAt = Date.now(); UI.syncError = null; save();
+    }).catch(function(){
+      UI.syncError = "Couldn't reach your calendar. Your last synced shifts are still here.";
+    }).then(function(){
+      clearTimeout(timer); UI.syncing = false;
+      var changed = JSON.stringify(S.work.shifts)!==before || UI.syncError!==hadError;
+      if((changed || UI.tab==="work") && !isTyping() && !UI.workEdit && !UI.workAdd && !UI.invoiceFor && !UI.reconcileOpen) render();
+    });
+  }
+
+  function syncCard(){
+    if(!S.work.syncUrl){
+      var url = e("input",{ type:"url", placeholder:"https://script.google.com/macros/s/…/exec", "aria-label":"Calendar sync address" });
+      return card([
+        e("p",{ class:"sync-text" },["Not connected on this device. Paste your calendar sync address to keep shifts up to date."]),
+        e("div",{ class:"sync-row" },[ url, btn("Connect","primary",function(){
+          var value = url.value.trim();
+          if(IS_SYNC_URL.test(value)){ S.work.syncUrl = value; S.work.syncedAt = 0; UI.syncError = null; syncCalendar(); }
+          else UI.syncError = "That isn't a calendar sync address. It starts with https://script.google.com and ends with /exec.";
+          render();
+        }) ]),
+        UI.syncError ? e("p",{ class:"sync-error" },[UI.syncError]) : null
+      ],{ padding:"18px" });
+    }
+    var at = S.work.syncedAt ? new Date(S.work.syncedAt) : null;
+    var status = UI.syncing ? "Checking your calendar…" : at ? "Last synced "+(toISO(at)===TODAY?"today":fmtDayDM(at))+" at "+at.toTimeString().slice(0,5)+"." : "Not synced yet.";
+    var copy = btn("Copy link for another device","ghost",function(){
+      var rate = S.work.rates.slice().sort(function(a,b){ return a.from.localeCompare(b.from); })[0];
+      var link = location.origin+location.pathname+"#connect="+encodeLink({ name:S.work.name, base:rate.base, baseFrom:rate.from, cycleStart:S.work.cycleStart, url:S.work.syncUrl });
+      copyToClipboard(e("div",{},[link]).innerHTML, link, copy);
+    });
+    return card([
+      e("p",{ class:"sync-text" },["Connected. Shifts update when you open the dashboard and every 5 minutes while it's open. "+status]),
+      UI.syncError ? e("p",{ class:"sync-error" },[UI.syncError]) : null,
+      e("div",{ class:"sync-row" },[
+        btn("Sync now","primary",function(){ syncCalendar(); render(); }), copy,
+        btn("Disconnect","ghost",function(){ S.work.syncUrl = ""; UI.syncError = null; render(); })
+      ])
+    ],{ padding:"18px" });
   }
 
   function workField(label, input){
@@ -2717,6 +2805,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var cycle = e("input",{ type:"date", value:S.work.cycleStart, onchange:function(){ if(this.value){ S.work.cycleStart = this.value; render(); } } });
     var lag = e("input",{ type:"number", min:"0", max:"13", value:workPaydayLag(), onchange:function(){ S.work.paydayLag = Math.max(0, Math.min(13, parseInt(this.value,10)||0)); render(); } });
     var base = e("input",{ type:"number", step:"0.01", value:baseRateOn(TODAY) }), from = e("input",{ type:"date", value:TODAY });
+    wrap.appendChild(sectionHeader("Google Calendar"));
+    wrap.appendChild(syncCard());
+
     wrap.appendChild(sectionHeader("Pay settings"));
     wrap.appendChild(card([
       e("div",{ class:"form-row" },[
@@ -2742,18 +2833,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function workState(){ return workPriced().map(function(p){ return p.done?2:p.active?1:0; }).join(""); }
   var lastWorkState = workState();
   function refreshWork(){
-    var active = document.activeElement;
-    if(active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
+    if(isTyping()) return;
     // Every date on the page is worked out at load, so start fresh on a new day
     if(toISO(new Date())!==TODAY && !UI.invoiceFor && !UI.reconcileOpen){ location.reload(); return; }
     var now = workState();
     if(now!==lastWorkState){ lastWorkState = now; render(); }
   }
   setInterval(refreshWork, 30000);
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden) refreshWork(); });
-  window.addEventListener("hashchange", function(){ if(importShiftsFromLink()) render(); });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ refreshWork(); syncCalendar(); } });
+  setInterval(function(){ if(!document.hidden) syncCalendar(); }, 300000);
+  window.addEventListener("hashchange", function(){ if(openPrivateLink()) render(); });
 
-  importShiftsFromLink();
+  if(!openPrivateLink()) syncCalendar();
   render();
 })();
 </script>
