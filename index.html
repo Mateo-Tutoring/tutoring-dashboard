@@ -881,13 +881,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     wrap.appendChild(sectionHeader("This week — "+fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6]))));
     wrap.appendChild(weekCalendar());
     wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"12px", marginTop:"18px" } },[
-      statCard("This fortnight income", money(d.fortIncome), d.fortSessions+" sessions", null, true),
+      statCard("This fortnight income", money(d.fortIncome), d.fortSessions+" sessions · "+fmtWeekRange(fromISO(d.curFort.start),fromISO(d.curFort.end)), null, true),
       statCard("This week hrs", d.weekHrs.toFixed(1)+"h", fmtWeekRange(fromISO(WEEK_DATES[0]),fromISO(WEEK_DATES[6])), "var(--gold)"),
       statCard("Outstanding", money(d.outTotal), d.outCount+" students", d.outTotal>0?"var(--red)":"var(--accent)"),
       statCard("FY net", money(d.fyIncome-d.fyExp), "trailing 12 months", "var(--blue)")
     ]));
     if(S.work.shifts.length){
-      wrap.appendChild(sectionHeader(S.work.name, btn("open","ghost",function(){ UI.tab="work"; UI.workOffset=0; render(); },{ fontSize:"9px", padding:"4px 10px" })));
+      wrap.appendChild(sectionHeader(S.work.name+" — fortnight "+workFortnight(0).label, btn("open","ghost",function(){ UI.tab="work"; UI.workOffset=0; render(); },{ fontSize:"9px", padding:"4px 10px" })));
       wrap.appendChild(workStats(workFortnight(0)));
     }
     wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"18px", marginTop:"18px" } },[
@@ -2350,6 +2350,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function workPaydayLag(){ return S.work.paydayLag==null ? 3 : S.work.paydayLag; }
   function fmtDayDM(d){ return DAY_ABBR[(d.getDay()+6)%7]+" "+fmtDM(d); }
 
+  function fmtFullDay(d){ return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+" "+fmtDM(d); }
+  function fmtFortnight(a,b){ return fmtFullDay(a)+" to "+fmtFullDay(b); }
+
   function workFortnight(offset){
     var anchor = fromISO(S.work.cycleStart);
     var idx = Math.floor(Math.round((fromISO(TODAY)-anchor)/86400000)/14)+offset;
@@ -2361,7 +2364,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var weekMins = {};
     items.forEach(function(p){ var wk=toISO(mondayOf(fromISO(p.shift.date))); weekMins[wk]=(weekMins[wk]||0)+p.paidMins; });
     return {
-      from:from, to:to, label:fmtRange(start,end), payday:addDays(end, workPaydayLag()), items:items, done:done,
+      from:from, to:to, label:fmtFortnight(start,end), payday:addDays(end, workPaydayLag()), items:items, done:done,
       earned:total(done,"total"), expected:total(items,"total"),
       doneMins:total(done,"paidMins"), allMins:total(items,"paidMins"),
       next:all.find(function(p){ return !p.done; }),
@@ -2386,7 +2389,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var n = f.next;
     return e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"12px" } },[
       statCard("Earned this fortnight", money2(f.earned), f.done.length+" of "+f.items.length+" shifts done", WORK_COLOR, true),
-      statCard("Fortnight total if all run", money2(f.expected), f.label+" · before tax", "var(--gold)"),
+      statCard("Fortnight total if all run", money2(f.expected), "before tax", "var(--gold)"),
       statCard("Paid hours", hoursText(f.doneMins), hoursText(f.allMins)+" rostered", "var(--blue)"),
       statCard("Next shift", n ? DAY_ABBR[(fromISO(n.shift.date).getDay()+6)%7]+" "+fmtDM(fromISO(n.shift.date)) : "None", n ? n.times.start+"–"+n.times.end+" · "+money2(n.total) : "nothing rostered", "var(--accent)")
     ]);
@@ -2507,7 +2510,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function workCycleCard(f){
     var share = f.expected ? f.earned/f.expected*100 : 0;
     return card([
-      e("div",{ style:{ display:"flex", justifyContent:"space-between" } },[ workLabel("This pay cycle"), workNoteInline(f.label) ]),
+      e("div",{ style:{ display:"flex", justifyContent:"space-between" } },[ workLabel("This pay cycle"), e("span",{ style:{ color:"var(--white)", fontSize:"13px", fontWeight:"700" } },[f.label]) ]),
       e("div",{ style:{ display:"flex", gap:"40px", flexWrap:"wrap" } },[
         e("div",{},[ workBig(money2(f.earned),WORK_COLOR), workNote("Earnings (before tax)") ]),
         e("div",{},[ workBig(hoursText(f.doneMins),"var(--blue)"), workNote("Payable hours") ]),
@@ -2517,7 +2520,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       workNote(money2(f.expected)+" if every shift runs · hours close "+fmtDayDM(fromISO(f.to))+" · payday about "+fmtDayDM(f.payday))
     ],{ padding:"20px" });
   }
-  function workNoteInline(text){ return e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },[text]); }
 
   function workPeriodTile(title, offset){
     var f = workFortnight(offset), on = UI.workOffset===offset, finished = f.to<TODAY;
@@ -2526,7 +2528,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     } },[
       workLabel(title, on?WORK_COLOR:null),
       workBig(money2(f.expected),"var(--white)","20px"),
-      workNote(f.label+" · "+hoursText(f.allMins)+" · "+f.items.length+" shift"+(f.items.length===1?"":"s")),
+      e("div",{ style:{ color:"var(--text)", fontSize:"12px", fontWeight:"700", marginTop:"8px" } },[f.label]),
+      workNote(hoursText(f.allMins)+" · "+f.items.length+" shift"+(f.items.length===1?"":"s")),
       workNote(f.items.length ? (finished?"Payday about ":"Expected, payday about ")+fmtDayDM(f.payday) : "No shifts")
     ]);
   }
