@@ -526,7 +526,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       invoiceAssignments: {},
       // Shift job. This page is public, so the employer, pay rate and shifts are never hard-coded:
       // they arrive through a private "#shifts=" link and stay in this browser.
-      work: { name:"", shifts:[], rates:[], cycleStart:"2024-01-01", breakMins:30 }
+      work: { name:"", shifts:[], rates:[], cycleStart:"2024-01-01", breakMins:30, paydayLag:3 }
     };
   }
   var S = defaultState();
@@ -2341,9 +2341,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         wk.days[s.date] = true; wk.paid += p.laundry;
         p.total = Math.round((p.wages+p.laundry)*100)/100;
         p.done = p.endsAt<=now;
+        p.active = !p.done && s.date+" "+p.times.start<=now;
         return p;
       });
   }
+
+  // Days from the fortnight's last day to payday. An estimate until a payslip confirms it.
+  function workPaydayLag(){ return S.work.paydayLag==null ? 3 : S.work.paydayLag; }
+  function fmtDayDM(d){ return DAY_ABBR[(d.getDay()+6)%7]+" "+fmtDM(d); }
 
   function workFortnight(offset){
     var anchor = fromISO(S.work.cycleStart);
@@ -2356,7 +2361,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     var weekMins = {};
     items.forEach(function(p){ var wk=toISO(mondayOf(fromISO(p.shift.date))); weekMins[wk]=(weekMins[wk]||0)+p.paidMins; });
     return {
-      from:from, to:to, label:fmtRange(start,end), items:items, done:done,
+      from:from, to:to, label:fmtRange(start,end), payday:addDays(end, workPaydayLag()), items:items, done:done,
       earned:total(done,"total"), expected:total(items,"total"),
       doneMins:total(done,"paidMins"), allMins:total(items,"paidMins"),
       next:all.find(function(p){ return !p.done; }),
@@ -2469,6 +2474,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           e("div",{ style:{ color:"var(--text)", fontSize:"12px", fontWeight:"700", display:"flex", gap:"8px", alignItems:"center" } },[
             fmtDateWithDay(s.date)+" · "+p.times.start+"–"+p.times.end,
             holiday ? pill(VIC_HOLIDAYS[s.date]||"Public holiday","var(--gold)","var(--gold-dim)","#f5c40030") : null,
+            p.done ? pill("worked",WORK_COLOR,WORK_COLOR+"18",WORK_COLOR+"40") : p.active ? pill("on shift","var(--accent)","var(--accent-dim)","#00f5c430") : pill("upcoming","var(--text-dim)","transparent","var(--border)"),
             s.actualStart ? pill("edited","var(--blue)","#4d9fff12","#4d9fff30") : null
           ]),
           e("div",{ style:{ color:"var(--text-dim)", fontSize:"10px", marginTop:"3px" } },[detail.join("  +  ")+(p.times.brk?"  ·  "+p.times.brk+" min break unpaid":"")])
@@ -2479,20 +2485,88 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     ]);
   }
 
+  function workLabel(text, color){
+    return e("div",{ style:{ color:color||"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.1em" } },[text]);
+  }
+  function workBig(text, color, size){
+    return e("div",{ style:{ color:color, fontFamily:"var(--font-mono)", fontWeight:"700", fontSize:size||"28px", marginTop:"8px" } },[text]);
+  }
+  function workNote(text){ return e("div",{ style:{ color:"var(--text-dim)", fontSize:"11px", marginTop:"6px" } },[text]); }
+
+  function workShiftCard(p){
+    if(!p) return card([ workLabel("Next shift"), workBig("No upcoming shifts","var(--text)","20px"), workNote("New shifts appear once they're loaded") ],{ padding:"20px" });
+    var d = fromISO(p.shift.date);
+    return card([
+      workLabel(p.active?"On shift now":"Next shift", p.active?"var(--accent)":null),
+      workBig(p.shift.date===TODAY?"Today":fmtDayDM(d),"var(--white)","24px"),
+      e("div",{ style:{ color:"var(--text)", fontFamily:"var(--font-mono)", fontSize:"14px", marginTop:"6px" } },[p.times.start+" – "+p.times.end]),
+      workNote(hoursText(p.paidMins)+" payable · "+money2(p.total)),
+      p.active ? workNote("Added to your total when the shift ends") : null
+    ],{ padding:"20px", borderColor:p.active?"var(--accent)":"var(--border)" });
+  }
+  function workCycleCard(f){
+    var share = f.expected ? f.earned/f.expected*100 : 0;
+    return card([
+      e("div",{ style:{ display:"flex", justifyContent:"space-between" } },[ workLabel("This pay cycle"), workNoteInline(f.label) ]),
+      e("div",{ style:{ display:"flex", gap:"40px", flexWrap:"wrap" } },[
+        e("div",{},[ workBig(money2(f.earned),WORK_COLOR), workNote("Earnings (before tax)") ]),
+        e("div",{},[ workBig(hoursText(f.doneMins),"var(--blue)"), workNote("Payable hours") ]),
+        e("div",{},[ workBig(f.done.length+"/"+f.items.length,"var(--white)"), workNote("Shifts worked") ])
+      ]),
+      e("div",{ style:{ height:"5px", background:"var(--surface)", borderRadius:"99px", overflow:"hidden", marginTop:"14px" } },[ e("div",{ style:{ width:share+"%", height:"100%", background:WORK_COLOR } }) ]),
+      workNote(money2(f.expected)+" if every shift runs · hours close "+fmtDayDM(fromISO(f.to))+" · payday about "+fmtDayDM(f.payday))
+    ],{ padding:"20px" });
+  }
+  function workNoteInline(text){ return e("span",{ style:{ color:"var(--text-dim)", fontSize:"11px" } },[text]); }
+
+  function workPeriodTile(title, offset){
+    var f = workFortnight(offset), on = UI.workOffset===offset, finished = f.to<TODAY;
+    return e("button",{ class:"hover-card", "aria-pressed":String(on), onclick:function(){ UI.workOffset=offset; UI.workEdit=null; render(); }, style:{
+      background:on?"var(--card-hi)":"var(--card)", border:"1px solid "+(on?WORK_COLOR:"var(--border)"), borderRadius:"14px", padding:"16px 18px", textAlign:"left", cursor:"pointer", fontFamily:"var(--font-display)"
+    } },[
+      workLabel(title, on?WORK_COLOR:null),
+      workBig(money2(f.expected),"var(--white)","20px"),
+      workNote(f.label+" · "+hoursText(f.allMins)+" · "+f.items.length+" shift"+(f.items.length===1?"":"s")),
+      workNote(f.items.length ? (finished?"Payday about ":"Expected, payday about ")+fmtDayDM(f.payday) : "No shifts")
+    ]);
+  }
+
+  // Rows for one fortnight, split into its two weeks
+  function workWeeks(items){
+    var weeks = {};
+    items.forEach(function(p){ var wk = toISO(mondayOf(fromISO(p.shift.date))); (weeks[wk] = weeks[wk]||[]).push(p); });
+    return Object.keys(weeks).sort().map(function(wk){
+      var list = weeks[wk], mon = fromISO(wk);
+      return e("div",{},[
+        e("div",{ style:{ display:"flex", justifyContent:"space-between", background:"var(--surface)", borderTop:"1px solid var(--border)", padding:"8px 18px", color:"var(--text-dim)", fontSize:"11px" } },[
+          e("span",{},["Week of "+fmtRange(mon,addDays(mon,6))]),
+          e("span",{ style:{ fontFamily:"var(--font-mono)" } },[hoursText(list.reduce(function(a,p){ return a+p.paidMins; },0))+" · "+money2(list.reduce(function(a,p){ return a+p.total; },0))])
+        ])
+      ].concat(list.map(workRow)));
+    });
+  }
+
   function workTab(){
     if(!S.work.name) return e("div",{ style:{ color:"var(--text-dim)", fontSize:"13px", padding:"40px 0", textAlign:"center" } },[UI.workNotice||"No shifts loaded yet."]);
-    var f = workFortnight(UI.workOffset);
+    var f = workFortnight(UI.workOffset), cur = workFortnight(0);
     var wrap = e("div",{},[]);
-    var nav = e("div",{ style:{ display:"flex", gap:"6px" } },[
-      btn("←","ghost",function(){ UI.workOffset--; UI.workEdit=null; render(); },{fontSize:"10px",padding:"5px 12px"}),
-      btn("This fortnight","ghost",function(){ UI.workOffset=0; UI.workEdit=null; render(); },{fontSize:"10px",padding:"5px 12px"}),
-      btn("→","ghost",function(){ UI.workOffset++; UI.workEdit=null; render(); },{fontSize:"10px",padding:"5px 12px"}),
-      btn(UI.workAdd?"cancel":"+ add shift", UI.workAdd?"ghost":"primary", function(){ UI.workAdd=!UI.workAdd; render(); },{fontSize:"10px",padding:"5px 12px"})
-    ]);
-    wrap.appendChild(sectionHeader(S.work.name+" — "+f.label, nav));
+    wrap.appendChild(sectionHeader(S.work.name));
     if(UI.workNotice) wrap.appendChild(e("div",{ style:{ background:"var(--accent-dim)", border:"1px solid var(--accent-mid)", borderRadius:"10px", padding:"10px 14px", marginBottom:"12px", color:"var(--text)", fontSize:"12px" } },[UI.workNotice]));
-    wrap.appendChild(workStats(f));
-    if(f.overtime) wrap.appendChild(e("div",{ style:{ color:"var(--gold)", fontSize:"11px", marginTop:"12px" } },["A week here is over 38 paid hours, or a shift is over 12. Overtime rates may apply and aren't included."]));
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"1fr 2fr", gap:"14px" } },[ workShiftCard(cur.next), workCycleCard(cur) ]));
+
+    wrap.appendChild(sectionHeader("Pay by fortnight"));
+    wrap.appendChild(e("div",{ style:{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"12px" } },[
+      workPeriodTile("Last fortnight",-1), workPeriodTile("This fortnight",0), workPeriodTile("Next fortnight",1)
+    ]));
+
+    function step(n){ return function(){ UI.workOffset+=n; UI.workEdit=null; render(); }; }
+    wrap.appendChild(sectionHeader("Timesheet", e("div",{ style:{ display:"flex", gap:"6px", alignItems:"center" } },[
+      btn("‹","ghost",step(-1),{fontSize:"14px",padding:"3px 12px"}),
+      e("span",{ style:{ color:"var(--white)", fontSize:"12px", fontWeight:"700", minWidth:"110px", textAlign:"center" } },[f.label]),
+      btn("›","ghost",step(1),{fontSize:"14px",padding:"3px 12px"}),
+      btn(UI.workAdd?"cancel":"+ add shift", UI.workAdd?"ghost":"primary", function(){ UI.workAdd=!UI.workAdd; render(); },{fontSize:"10px",padding:"5px 12px"})
+    ])));
+    if(f.overtime) wrap.appendChild(e("div",{ style:{ color:"var(--gold)", fontSize:"11px", marginBottom:"12px" } },["A week here is over 38 paid hours, or a shift is over 12. Overtime rates may apply and aren't included."]));
 
     if(UI.workAdd){
       var date = e("input",{ type:"date", value:TODAY, style:{ colorScheme:"dark" } }), start = timeInput("09:30"), end = timeInput("17:30");
@@ -2503,31 +2577,33 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           S.work.shifts.push({ id:"manual-"+Date.now(), title:S.work.name, date:date.value, start:start.value, end:end.value });
           UI.workAdd = false; render();
         },{fontSize:"10px"})
-      ]) ],{ padding:"14px 18px", marginTop:"14px" }));
+      ]) ],{ padding:"14px 18px", marginBottom:"14px" }));
     }
 
     var skipped = S.work.shifts.filter(function(s){ return s.notWorked && s.date>=f.from && s.date<=f.to; });
     wrap.appendChild(card([
       e("div",{ style:{ padding:"14px 18px 10px", display:"flex", justifyContent:"space-between" } },[
-        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },["Shifts"]),
+        e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px", fontWeight:"700", textTransform:"uppercase", letterSpacing:"0.12em" } },[f.done.length+" of "+f.items.length+" worked"]),
         e("span",{ style:{ color:"var(--text-dim)", fontSize:"10px" } },["Click a shift to enter your real clock-in times"])
       ]),
-      f.items.length ? e("div",{},f.items.map(workRow)) : e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"12px", textAlign:"center" } },["No shifts in this fortnight"]),
+      f.items.length ? e("div",{},workWeeks(f.items)) : e("div",{ style:{ padding:"28px 18px", color:"var(--text-dim)", fontSize:"12px", textAlign:"center" } },["No shifts in this fortnight"]),
       e("div",{},skipped.map(function(s){
         return e("div",{ style:{ borderTop:"1px solid var(--border)", padding:"9px 18px", display:"flex", justifyContent:"space-between", alignItems:"center", color:"var(--text-dim)", fontSize:"11px" } },[
           fmtDateWithDay(s.date)+" · not worked", btn("Undo","ghost",function(){ delete s.notWorked; render(); },{fontSize:"9px",padding:"4px 10px"})
         ]);
       }))
-    ],{ marginTop:"18px" }));
+    ]));
 
     var brk = e("input",{ type:"number", min:"0", value:S.work.breakMins, onchange:function(){ S.work.breakMins = Math.max(0, parseInt(this.value,10)||0); render(); } });
     var cycle = e("input",{ type:"date", value:S.work.cycleStart, style:{ colorScheme:"dark" }, onchange:function(){ if(this.value){ S.work.cycleStart = this.value; render(); } } });
+    var lag = e("input",{ type:"number", min:"0", max:"13", value:workPaydayLag(), onchange:function(){ S.work.paydayLag = Math.max(0, Math.min(13, parseInt(this.value,10)||0)); render(); } });
     var base = e("input",{ type:"number", step:"0.01", value:baseRateOn(TODAY) }), from = e("input",{ type:"date", value:TODAY, style:{ colorScheme:"dark" } });
     wrap.appendChild(sectionHeader("Pay settings"));
     wrap.appendChild(card([
       e("div",{ style:{ display:"flex", gap:"14px", alignItems:"flex-end", flexWrap:"wrap" } },[
         workField("Unpaid break on shifts over 6h (min)", brk),
         workField("A pay fortnight starts on", cycle),
+        workField("Payday, days after it ends", lag),
         workField("New base rate ($/h)", base), workField("Applies from", from),
         btn("Save rate","ghost",function(){
           var value = parseFloat(base.value);
@@ -2543,15 +2619,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return wrap;
   }
 
-  // Add a shift's pay as soon as it ends, without wiping anything being typed
-  function countDone(){ return workPriced().filter(function(p){ return p.done; }).length; }
-  var lastDone = countDone();
-  setInterval(function(){
+  // Keep an open page current: add a shift's pay within a minute of it ending, without wiping anything being typed
+  function workState(){ return workPriced().map(function(p){ return p.done?2:p.active?1:0; }).join(""); }
+  var lastWorkState = workState();
+  function refreshWork(){
     var active = document.activeElement;
     if(active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return;
-    var now = countDone();
-    if(now!==lastDone){ lastDone = now; render(); }
-  }, 60000);
+    // Every date on the page is worked out at load, so start fresh on a new day
+    if(toISO(new Date())!==TODAY && !UI.invoiceFor && !UI.reconcileOpen){ location.reload(); return; }
+    var now = workState();
+    if(now!==lastWorkState){ lastWorkState = now; render(); }
+  }
+  setInterval(refreshWork, 30000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) refreshWork(); });
   window.addEventListener("hashchange", function(){ if(importShiftsFromLink()) render(); });
 
   importShiftsFromLink();
